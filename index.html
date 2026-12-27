@@ -3390,7 +3390,8 @@ const PPL={w:'Breedte',h:'Hoogte',d:'Diepte',r:'Straal',seg:'Segmenten',ring:'Ri
 function obj3(prim,o={}){const P=PRIM[prim];return{id:uid3(),name:o.name||P[0],type:'mesh',prim,pp:{...P[1],...(o.pp||{})},mods:o.mods||[],sm:o.sm??!!P[2],ang:o.ang??P[3],pos:o.pos||[0,1,0],rot:o.rot||[0,0,0],scl:o.scl||[1,1,1],mat:{...matOf('klei'),...(o.mat||{})},vis:true,cast:true}}
 function newScene(){return{v:1,objs:[obj3('box',{name:'Kubus',pos:[0,1,0],rot:[0,25,0],mat:matOf('goud'),mods:[{k:'sub',lv:2,on:false}]}),{id:uid3(),name:'Zon',type:'light',kind:'sun',c:'#fff1dc',int:3,pos:[5,8,4],vis:true},{id:uid3(),name:'Invullicht',type:'light',kind:'point',c:'#9fc4ff',int:4,pos:[-5,3,-3],vis:true},{id:uid3(),name:'Camera',type:'camera',fov:36,pos:[6.4,4.4,7.6],tgt:[0,.9,0],vis:true}],
  world:{bg:'grad',c1:'#41507a',c2:'#0e1118',amb:.55,ground:true,gc:'#2a2d34',fog:0,shadows:true,exp:1.05},anim:{fps:30,len:120,frame:0,keys:{}},render:{w:1600,h:1200,trans:false,ms:4}}}
-const SC=()=>S.doc.s3d||(S.doc.s3d=newScene());
+const isStarter3=s=>{try{const o=s.objs;return !s.keep&&o.length===4&&o[0].name==='Kubus'&&o[0].pos.join()==='0,1,0'&&o[0].rot.join()==='0,25,0'&&o[1].name==='Zon'&&o[3].type==='camera'&&!Object.keys((s.anim&&s.anim.keys)||{}).length}catch(_){return false}};
+const SC=()=>{let s=S.doc.s3d;if(!s||isStarter3(s)){S.doc.s3d=s=charScene();R3.demo=true}return s};
 const GEO=()=>S.doc.geo3||(S.doc.geo3={});
 const selObj=()=>SC().objs.find(o=>o.id===R3.sel)||null;
 function buildMesh(o){R3.bo=o;const p=o.pp||{};let m;
@@ -3742,7 +3743,7 @@ function r3keys(e){if(!R3.on)return;const tg=e.target,typing=/INPUT|TEXTAREA|SEL
  else if(k==='Escape'){if(R3.sel){R3.sel=null;r3ui()}else r3close()}else if(k==='ArrowRight'){setFrame(SC().anim.frame+1)}else if(k==='ArrowLeft'){setFrame(SC().anim.frame-1)}else if(k==='Home'){setFrame(0)}else if(k==='End'){setFrame(SC().anim.len)}
  else if(ctrl&&(k==='s'||k==='S')){done=false}else if(k==='F1'){done=false}else done=!ctrl&&k.length===1;
  if(done){e.preventDefault();e.stopImmediatePropagation()}}
-ACT.r3=()=>r3open();ACT.r3new=()=>{uiConfirm('De huidige 3D-scène vervangen door een nieuwe, lege scène?').then(ok=>{if(!ok)return;S.doc.s3d=newScene();R3.sel=null;R3.hist=[];R3.hi=-1;if(r3open())r3push();scheduleSave()})};
+ACT.r3=()=>r3open();ACT.r3new=()=>{uiConfirm('De huidige 3D-scène vervangen door een nieuwe, lege scène?').then(ok=>{if(!ok)return;S.doc.s3d=Object.assign(newScene(),{keep:true});R3.sel=null;R3.hist=[];R3.hi=-1;if(r3open())r3push();scheduleSave()})};
 ACT.r3text=()=>{if(r3open())text3dDlg()};ACT.r3ext=()=>{const id=S.sel;if(!id||!byId(id)){toast('Selecteer eerst een vorm-, pad- of tekstlaag');return}R3.src2d=id;extrudeLayer(id,true)};
 ACT.r3lathe=()=>{const id=S.sel;if(!id||!byId(id)){toast('Selecteer eerst een pad: de linkerrand is de draaias');return}if(r3open())latheLayer(id)};ACT.r3obj=()=>{if(r3open())objImport()};ACT.r3render=()=>{if(r3open())renderDlg()};
 function b10Init(){addEventListener('keydown',r3keys,true);$('#b3d')?.addEventListener('click',()=>ACT.r3());addEventListener('resize',()=>{if(R3.on){R3.need=true;drawTrack()}})}
@@ -5906,6 +5907,7 @@ const sm3=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 ACT.r3char=()=>{const go=()=>{S.doc.s3d=charScene();R3.sel=null;R3.hist=[];R3.hi=-1;if(r3open()){r3push();frameAll();R3.view.yaw=-28;R3.view.pitch=12;R3.view.dist=7.4;R3.view.tgt=[0,1.55,0];R3.need=true;r3ui()}scheduleSave();toast('3D-karakter · Pim · '+tr('Afspelen')+': Space')};
  const sc=S.doc.s3d;if(sc&&sc.objs&&sc.objs.length>4)uiConfirm('De huidige 3D-scène vervangen door het voorbeeldkarakter?').then(ok=>{if(ok)go()});else go()};
 
+{const r3open0=r3open;r3open=function(...a){const r=r3open0.apply(this,a);if(R3.demo&&R3.on){R3.demo=false;R3.sel=null;R3.camView=false;Object.assign(R3.view,{yaw:-28,pitch:12,dist:7.4,tgt:[0,1.55,0]});R3.need=true;try{r3ui()}catch(_){}toast('3D-karakter · Pim · '+tr('Afspelen')+': Space')}return r}}
 /* ---------- boot ---------- */
 function buildUI(){
  buildMenus();buildTools();bindOpt();bindPanel();bindLayers();bindCanvas();bindKeys();bindShell();bindLayout();bindCmyk();window.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.altKey&&e.code==='KeyY'){e.preventDefault();ACT.proofT()}});
