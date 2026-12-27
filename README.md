@@ -2,7 +2,7 @@
 
 **Photo editing, vector design, page layout, print production and 3D — in one browser app.**
 
-▶ **Open the live app:** https://ischabiesbrouck.github.io/lumenstudio-creation-tool/
+▶ **Open the live app:** https://ischabiesbrouck.github.io/facetta/
 
 No installation, no account, no server. Facetta is a single HTML file that runs entirely in your browser; your work stays on your own device.
 
@@ -70,11 +70,11 @@ Four ready-to-edit starting points: a gospel-night poster, a nature-walk poster,
 
 ## Getting started
 
-1. Open the [live app](https://ischabiesbrouck.github.io/lumenstudio-creation-tool/).
+1. Open the [live app](https://ischabiesbrouck.github.io/facetta/).
 2. In the welcome window, pick a template or **New document**.
 3. Click any text or shape to edit it in the panel on the right.
 4. Export through **Export** (top right): PNG, JPG, SVG, print PDF and more.
-5. For 3D, click **3D** in the top bar. The workspace opens with the demo character Pim; press **Space** to watch him wave. **3D → New 3D scene** gives you an empty scene.
+5. For 3D, click **3D** in the top bar. The workspace opens with the demo character Pim; press **Space** to watch him wave. Pim is always there when you open the 3D workspace; your own scene is kept and can be brought back with **3D → Restore previous 3D scene**. **3D → New 3D scene** gives you an empty scene.
 
 Press **Ctrl+K** to search every command, or **F1** for the built-in manual.
 
