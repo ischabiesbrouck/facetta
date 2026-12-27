@@ -1,23 +1,118 @@
-# Lumivorm
+# Facetta | creative tools
 
-**Live:** https://ischabiesbrouck.github.io/lumenstudio-creation-tool/
+**Photo editing, vector design, page layout, print production and 3D — in one browser app.**
 
-Lumivorm is een ontwerpprogramma dat volledig in de browser draait, in één HTML-bestand, zonder installatie en zonder server.
+▶ **Open the live app:** https://ischabiesbrouck.github.io/lumenstudio-creation-tool/
 
-![Pim zwaait](pim-zwaait.gif)
+No installation, no account, no server. Facetta is a single HTML file that runs entirely in your browser; your work stays on your own device.
 
-## Wat het kan
+![Pim, the sample 3D character, waving](pim-zwaait.gif)
 
-- **Foto:** lagen, maskers, pixelselecties, herstelpenseel, curven, niveaus, filters en laagstijlen
-- **Vector:** pen en ankerpunten, vormen combineren, tekst naar contouren, overtrekken, SVG importeren en exporteren
-- **Layout:** meerdere pagina's, basispagina's, gekoppelde tekstkaders, alinea- en tekenstijlen
-- **Drukwerk:** vector-PDF met afloop en snijtekens, CMYK, steunkleuren, overdruk en preflight-controle
-- **3D (Ruimte):** modelleren, materialen, licht, raytracing, skeletten, simulaties, animatie met tijdlijn, export naar GLB, OBJ, STL, 3MF en MP4
-- **Talen:** Nederlands, Engels, Spaans, Frans, Duits, Portugees, Russisch, Chinees, Japans, Hindi en Arabisch
+*Pim, the sample 3D character, animated and rendered inside Facetta.*
 
-## Gebruik
+---
 
-Open de live-link hierboven, of download `index.html` en open het in een moderne browser (Chrome, Edge of Firefox).
-Je werk wordt bewaard in de opslag van je browser. Met **Bestand → Opslaan** maak je een projectbestand op je computer.
+## Contents
 
-De sjablonen (gospelavond, natuurwandeling, nieuwsbrief, 3D-karakter Pim) bevatten verzonnen voorbeeldinhoud.
+- [Features](#features)
+- [Getting started](#getting-started)
+- [Keyboard shortcuts](#keyboard-shortcuts)
+- [Saving and privacy](#saving-and-privacy)
+- [Languages](#languages)
+- [Known limitations](#known-limitations)
+- [Running it yourself](#running-it-yourself)
+
+---
+
+## Features
+
+### Photo
+- Layers with blend modes, opacity, groups, clipping masks and layer masks
+- Pixel selections: rectangle, ellipse, lasso and magic wand, with add/subtract, feather, grow and shrink
+- Retouching: healing brush, content-aware fill, clone stamp, dodge, burn and blur brush
+- Adjustments: curves, levels, dehaze, split toning, duotone, auto contrast and colour, plus 18 one-click presets
+- Filters such as motion blur, tilt-shift, halftone, emboss and RGB split
+- Layer styles: outer and inner glow, inner shadow, bevel and emboss, colour/gradient overlay and reflection
+
+### Vector and logos
+- Pen tool with anchor points and Bézier handles
+- Boolean shape operations (unite, subtract, intersect, exclude) and compound paths
+- Text to outlines and image tracing (single colour or up to 16 colours)
+- SVG import as editable vectors and SVG export
+- Text on an arc or circle, 3D text depth, metallic and multi-stop gradients
+
+### Layout
+- Multi-page documents with master pages and automatic page numbers
+- Linked text frames with columns that flow across pages
+- Paragraph and character styles, lists, justification and rich text
+- Rulers, guides, margins, column grids, rule-of-thirds grid
+
+### Print
+- Vector PDF export with bleed, crop marks and registration marks
+- CMYK output with a total ink limit and black text printed on black ink only, soft proof and gamut warning
+- Spot colours, overprint and a preflight check
+- Units in millimetres, centimetres, points or pixels
+
+### 3D workspace ("Space")
+- Primitives, 3D text, extrusions and lathe shapes from your 2D designs
+- Edit mode for vertices and faces, boolean operations and a stack of non-destructive modifiers
+- Physically based materials, textures and patterns, sun and point lights with shadows
+- Fast real-time view plus a ray-traced renderer for realistic light
+- Skeletons, particles, cloth and fluid simulation
+- Keyframe timeline with ready-made animations (turntable, float, bounce, camera orbit)
+- On-canvas move / rotate / scale handles, navigation gizmo and modal keys (G, R, S, then X/Y/Z)
+- Export to GLB, OBJ, STL, 3MF, MP4/WebM video, GIF and PNG sequences
+
+### Templates
+Four ready-to-edit starting points: a gospel-night poster, a nature-walk poster, a two-page newsletter and the 3D character Pim. All names, dates and addresses in them are fictional placeholders.
+
+---
+
+## Getting started
+
+1. Open the [live app](https://ischabiesbrouck.github.io/lumenstudio-creation-tool/).
+2. In the welcome window, pick a template or **New document**.
+3. Click any text or shape to edit it in the panel on the right.
+4. Export through **Export** (top right): PNG, JPG, SVG, print PDF and more.
+5. For 3D, click **3D** in the top bar, or open the **3D character** tile and press **Space** to play the animation.
+
+Press **Ctrl+K** to search every command, or **F1** for the built-in manual.
+
+## Keyboard shortcuts
+
+| Action | Shortcut |
+|---|---|
+| Command search | Ctrl+K |
+| Undo / redo | Ctrl+Z / Ctrl+Shift+Z |
+| Save project | Ctrl+S |
+| Duplicate layer | Ctrl+J |
+| Deselect | Ctrl+D |
+| Curves | Ctrl+M |
+| Toggle panels | Tab |
+| 3D workspace | Ctrl+Shift+3 |
+| 3D move / rotate / scale | G / R / S, then X, Y or Z to lock an axis |
+| Play animation (3D) | Space |
+
+The complete list is under **Help → Keyboard shortcuts**, and shortcuts can be customised.
+
+## Saving and privacy
+
+- Your current work is saved automatically in your browser's local storage, with recovery versions every two minutes.
+- **File → Save** writes a project file to your computer.
+- Nothing is uploaded: Facetta has no backend, no analytics and no account system. Every visitor works only in their own browser.
+
+## Languages
+
+The interface is available in English, Dutch, Spanish, French, German, Portuguese, Russian, Chinese, Japanese, Hindi and Arabic. Choose a language in the welcome window or under **Help → Language**. The built-in manual and some longer messages are currently in Dutch only.
+
+## Known limitations
+
+- No AI features (generative fill, AI upscaling); these would need an external service.
+- No cloud storage or real-time collaboration.
+- CMYK conversion is a built-in approximation, not an ICC profile such as FOGRA39. Check with your printer.
+- In 3D, objects cannot yet be parented to each other; ray tracing is noisy at low sample counts and booleans slow down on very large meshes.
+- Very large photos (50 MP and up) can be slow, since everything runs in the browser.
+
+## Running it yourself
+
+Download [`index.html`](index.html) and open it in a recent version of Chrome, Edge or Firefox. That's it — there is no build step and there are no dependencies to install. Fonts are loaded from Google Fonts when online.
