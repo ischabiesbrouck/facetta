@@ -2,7 +2,7 @@
 
 **Photo editing, vector design, page layout, print production and 3D — in one browser app.**
 
-▶ **Open the live app:** https://ischabiesbrouck.github.io/facetta/
+▶ **Open the live app:** https://ischabiesbrouck.github.io/facetta/app/
 
 No installation, no account, no server. Facetta is a single HTML file that runs entirely in your browser; your work stays on your own device.
 
@@ -12,7 +12,7 @@ No installation, no account, no server. Facetta is a single HTML file that runs 
 
 ---
 
-**Product website:** https://ischabiesbrouck.github.io/facetta/website/
+**Website:** https://ischabiesbrouck.github.io/facetta/ · **Open the app:** https://ischabiesbrouck.github.io/facetta/app/ · **Free for 90 days**, then €25 once
 
 ## Contents
 
@@ -72,7 +72,7 @@ Four ready-to-edit starting points: a gospel-night poster, a nature-walk poster,
 
 ## Getting started
 
-1. Open the [live app](https://ischabiesbrouck.github.io/facetta/).
+1. Open the [live app](https://ischabiesbrouck.github.io/facetta/app/).
 2. In the welcome window, pick a template or **New document**.
 3. Click any text or shape to edit it in the panel on the right.
 4. Export through **Export** (top right): PNG, JPG, SVG, print PDF and more.
@@ -96,6 +96,9 @@ Press **Ctrl+K** to search every command, or **F1** for the built-in manual.
 | Play animation (3D) | Space |
 
 The complete list is under **Help → Keyboard shortcuts**, and shortcuts can be customised.
+
+## Trial and license
+Facetta can be used free for 90 days with every feature. After that it asks for a personal license code (€25, one-off). Your designs are kept, and you can always save them as a project file. License codes are signed and checked offline in the browser.
 
 ## Saving and privacy
 
