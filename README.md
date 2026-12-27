@@ -74,7 +74,7 @@ Four ready-to-edit starting points: a gospel-night poster, a nature-walk poster,
 2. In the welcome window, pick a template or **New document**.
 3. Click any text or shape to edit it in the panel on the right.
 4. Export through **Export** (top right): PNG, JPG, SVG, print PDF and more.
-5. For 3D, click **3D** in the top bar, or open the **3D character** tile and press **Space** to play the animation.
+5. For 3D, click **3D** in the top bar. The workspace opens with the demo character Pim; press **Space** to watch him wave. **3D → New 3D scene** gives you an empty scene.
 
 Press **Ctrl+K** to search every command, or **F1** for the built-in manual.
 
