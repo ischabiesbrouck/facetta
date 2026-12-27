@@ -9,4 +9,8 @@ const CHECKOUT_URL='';
  document.querySelectorAll('video[data-auto]').forEach(v=>{if(reduce){v.controls=true;return}
   if(!('IntersectionObserver' in window)){v.play().catch(()=>{});return}
   new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting)v.play().catch(()=>{});else v.pause()}),{threshold:.25}).observe(v)});
+ // Workspace tabs (keyboard: arrow keys, Home, End)
+ document.querySelectorAll('[data-tabs]').forEach(box=>{const tabs=[...box.querySelectorAll('[role=tab]')];
+  const pick=(t,focus)=>{tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on});if(focus)t.focus()};
+  tabs.forEach((t,i)=>{t.addEventListener('click',()=>pick(t));t.addEventListener('keydown',e=>{const n={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:tabs.length-1}[e.key];if(n===undefined)return;e.preventDefault();pick(tabs[(n+tabs.length)%tabs.length],true)})})});
 })();
