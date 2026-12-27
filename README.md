@@ -12,6 +12,8 @@ No installation, no account, no server. Facetta is a single HTML file that runs 
 
 ---
 
+**Product website:** https://ischabiesbrouck.github.io/facetta/website/
+
 ## Contents
 
 - [Features](#features)
