@@ -55,9 +55,9 @@ No installation, no account, no server. Facetta is a single HTML file that runs 
 
 ### 3D workspace ("Space")
 - Primitives, 3D text, extrusions and lathe shapes from your 2D designs
-- Edit mode for vertices and faces, boolean operations and a stack of non-destructive modifiers
+- Edit mode for vertices and faces, fast boolean operations (large meshes are computed in the background) and a stack of non-destructive modifiers
 - Physically based materials, textures and patterns, sun and point lights with shadows
-- Fast real-time view plus a ray-traced renderer for realistic light
+- Fast real-time view plus a ray-traced renderer for realistic light, with a denoiser
 - Skeletons, particles, cloth and fluid simulation
 - Keyframe timeline with ready-made animations (turntable, float, bounce, camera orbit)
 - On-canvas move / rotate / scale handles, navigation gizmo and modal keys (G, R, S, then X/Y/Z)
@@ -108,11 +108,13 @@ The interface is available in English, Dutch, Spanish, French, German, Portugues
 ## Known limitations
 
 - No AI features (generative fill, AI upscaling); these would need an external service.
-- No cloud storage or real-time collaboration.
-- CMYK conversion is a built-in approximation, not an ICC profile such as FOGRA39. Check with your printer.
-- In 3D, objects cannot yet be parented to each other; ray tracing is noisy at low sample counts and booleans slow down on very large meshes.
-- Very large photos (50 MP and up) can be slow, since everything runs in the browser.
+- No cloud storage or real-time collaboration: your work stays in your own browser.
+- The built-in CMYK model follows the published FOGRA39 aims but is not the official profile file. For exact results, load your printer's ICC profile.
+- Ray tracing still shows some grain at very low sample counts, even with the denoiser. Booleans on meshes above 400,000 triangles are refused.
+- Large photos (50 MP and up) adjust smoothly thanks to background processing, but brushes and filters still work at full size and can be slower.
+- Facetta is made for computers and tablets; on phones it shows a notice first.
 
 ## Running it yourself
 
 Download [`index.html`](index.html) and open it in a recent version of Chrome, Edge or Firefox. That's it — there is no build step and there are no dependencies to install. Fonts are loaded from Google Fonts when online.
+
