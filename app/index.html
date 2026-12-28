@@ -716,7 +716,7 @@ body.scrub3,body.scrub3 *{cursor:ew-resize!important;user-select:none!important}
   document.getElementById('pgGo').onclick=function(){try{sessionStorage.setItem('facetta-phone-ok','1')}catch(e){}g.hidden=true;document.documentElement.classList.remove('is-phone')}}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go()})();
 </script>
-<div id="boot" role="status" aria-live="polite"><div class="bt-card"><div class="bt-art"><svg class="bt-svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><use href="#natArt"/></svg></div><div class="bt-in"><div class="bt-top"><span class="bt-logo"></span><div><b>Facetta</b><span class="tagl">creative tools</span><span>Foto · Vector · Layout · Drukwerk · 3D</span></div><em>5.4</em></div><div><div class="bt-msg"><span id="bootMsg">Starten…</span><span id="bootPct">0%</span></div><div class="bt-track"><i id="bootBar"></i></div><div class="bt-meta"><span>Versie 5.4 · Zenit</span><span>build 2026.12.27</span></div></div></div></div></div>
+<div id="boot" role="status" aria-live="polite"><div class="bt-card"><div class="bt-art"><svg class="bt-svg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><use href="#natArt"/></svg></div><div class="bt-in"><div class="bt-top"><span class="bt-logo"></span><div><b>Facetta</b><span class="tagl">creative tools</span><span>Foto · Vector · Layout · Drukwerk · 3D</span></div><em>5.5</em></div><div><div class="bt-msg"><span id="bootMsg">Starten…</span><span id="bootPct">0%</span></div><div class="bt-track"><i id="bootBar"></i></div><div class="bt-meta"><span>Versie 5.5 · Zenit</span><span>build 2026.12.28</span></div></div></div></div></div>
 <div id="app">
   <claude-header id="menubar">
     <div class="brand"><i></i><b>Facetta</b></div>
@@ -1620,6 +1620,12 @@ async function pdfRaster(grp,R,rc,o){const kr=rc.kr,W=Math.max(1,Math.ceil(rc.bw
  const b=trimBounds(A);if(!b)return '';const cc=cropTo(A,b),cx=cc.getContext('2d'),id=cx.getImageData(0,0,b.w,b.h),px=id.data,n=b.w*b.h,al=new Uint8Array(n);let opq=true,sr=0,sg=0,sb=0,sn=0;
  if(S.doc.mode==='gray')for(let i=0;i<n;i++){const p=i*4,l=px[p]*.299+px[p+1]*.587+px[p+2]*.114;px[p]=px[p+1]=px[p+2]=l}
  for(let i=0;i<n;i++){const p=i*4,v=px[p+3];al[i]=v;if(v<255)opq=false;if(v>200){sr+=px[p];sg+=px[p+1];sb+=px[p+2];sn++}}
+ if(R.job){const nm='Im'+R.xo.length;let ji;
+  if(!PDFCM&&grp.some(L=>L.type==='image')){if(!opq){const m=sn?[sr/sn,sg/sn,sb/sn]:[255,255,255];for(let i=0;i<n;i++){const p=i*4;if(px[p+3]<8){px[p]=m[0];px[p+1]=m[1];px[p+2]=m[2]}px[p+3]=255}cx.putImageData(id,0,0)}
+   const bl=await new Promise(r=>cc.toBlob(r,'image/jpeg',Math.max(.8,o.q)));ji=R.job.img({k:'jpeg',w:b.w,h:b.h,d:new Uint8Array(await bl.arrayBuffer())})}
+  else{const z=await pdfDeflate(new Uint8Array(px.buffer,px.byteOffset,px.byteLength));if(!z)throw new Error('Deze browser kan geen gegevens inpakken');ji=R.job.img({k:'raw',w:b.w,h:b.h,d:z})}
+  R.xo.push([nm,ji]);const dx=rc.bx+b.l/kr,dy=rc.by+b.t/kr,dw=b.w/kr,dh=b.h/kr,bm=B.blend&&B.blend!=='source-over'?PDFBM[B.blend]||'Normal':null;
+  return `q ${pdfGS(R,1,1,bm)} ${pn(dw)} 0 0 ${pn(-dh)} ${pn(dx)} ${pn(dy+dh)} cm /${nm} Do Q\n`}
  let img,filt='',csp='/DeviceRGB';
  if(PDFCM){const T=cmykLut(),o4=[0,0,0,0],cmb=new Uint8Array(n*4);for(let i=0;i<n;i++){const p=i*4;if(!px[p+3])continue;lut3(T.L,4,px[p],px[p+1],px[p+2],o4);cmb[p]=o4[0]*255+.5;cmb[p+1]=o4[1]*255+.5;cmb[p+2]=o4[2]*255+.5;cmb[p+3]=o4[3]*255+.5}const z=await pdfDeflate(cmb);img=z||cmb;if(z)filt=' /Filter /FlateDecode';csp='/DeviceCMYK'}
  else if(grp.some(L=>L.type==='image')){if(!opq){const m=sn?[sr/sn,sg/sn,sb/sn]:[255,255,255];for(let i=0;i<n;i++){const p=i*4;if(px[p+3]<8){px[p]=m[0];px[p+1]=m[1];px[p+2]=m[2]}px[p+3]=255}cx.putImageData(id,0,0)}
@@ -1693,7 +1699,8 @@ function pdfWriter(){const objs=[];return{objs,res(){objs.push(null);return objs
 function guessDpi(){return docDpi()}
 function printOpts(){return{dpi:+($('#xDpi')?.value||guessDpi()),bleed:$('#xBl')?.value||'3',marks:$('#xMk')?.checked??true,info:$('#xMi')?.checked??true,rdpi:+($('#xRd')?.value||300),q:+($('#xQ')?.value||92)/100,all:pgCount()>1&&!!$('#xP')?.checked,cmyk:($('#xCm')?.value||'cmyk')==='cmyk',pureK:$('#xPk')?.checked??true,kOver:$('#xKo')?.checked??true,search:$('#xSr')?.checked??true,merge:!!$('#xMg')?.checked}}
 function printInfo(o=printOpts()){const mm=o.dpi/25.4,ins=o.bleed==='in3'?3*mm:0,n=o.all?pgCount():1;return `Snijmaat ${Math.round((S.doc.w-2*ins)/mm)} × ${Math.round((S.doc.h-2*ins)/mm)} mm · ${n} pagina${n>1?'’s':''} · vormen en tekst blijven scherp (vector), foto’s en effecten op ${o.rdpi} dpi · ${o.cmyk?'CMYK':'RGB'}`}
-async function makePrintPDF(o){PDFCM=!!o.cmyk;PDFO=o;const pk0=CMYKO.pureK;CMYKO.pureK=o.pureK!==false;try{return await makePrintPDF2(o)}finally{PDFCM=false;PDFO={};CMYKO.pureK=pk0}}
+async function makePrintPDF(o){PDFCM=!!o.cmyk;PDFO=o;const pk0=CMYKO.pureK;CMYKO.pureK=o.pureK!==false;try{return await (LSRV?srvPrintPDF(o):makePrintPDF2(o))}finally{PDFCM=false;PDFO={};CMYKO.pureK=pk0}}
+/*@local-print*/
 async function makePrintPDF2(o){
  const P=pages(),idx=P?(o.all?P.map((_,i)=>i):[S.doc.pg]):[0],enc=new TextEncoder(),Wr=pdfWriter();
  const s=72/o.dpi,mm=o.dpi/25.4,ptmm=72/25.4,ins=o.bleed==='in3'?3*mm:0,bl=o.bleed==='in3'?3*mm:(+o.bleed||0)*mm,slug=o.marks||o.info?10*mm:0;
@@ -1729,6 +1736,36 @@ async function makePrintPDF2(o){
  add(`xref\n0 ${tot}\n0000000000 65535 f \n${xt}trailer\n<< /Size ${tot} /Root ${cat} 0 R /Info ${info} 0 R >>\nstartxref\n${xr}\n%%EOF`);
  compLayers({});req();
  return{blob:new Blob(parts,{type:'application/pdf'}),n:kids.length,nv,nr,cmyk:PDFCM,mmW:Math.round(tw/mm),mmH:Math.round(th/mm)}}
+/*@end-local-print*/
+/* with an account (server mode) the page content goes to the server, which converts images to CMYK, adds marks and the colour profile, and writes the PDF */
+const u8b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+async function srvPrintPDF(o){
+ const P=pages(),idx=P?(o.all?P.map((_,i)=>i):[S.doc.pg]):[0],enc=new TextEncoder();
+ const s=72/o.dpi,mm=o.dpi/25.4,ins=o.bleed==='in3'?3*mm:0,bl=o.bleed==='in3'?3*mm:(+o.bleed||0)*mm,slug=o.marks||o.info?10*mm:0;
+ let tw,th,MW,MH,T,X0,Y0,X1,Y1,B;const szf=()=>{tw=S.doc.w-2*ins;th=S.doc.h-2*ins;MW=(tw+2*bl+2*slug)*s;MH=(th+2*bl+2*slug)*s;T=(slug+bl)*s;X0=T;Y0=T;X1=T+tw*s;Y1=T+th*s;B=bl*s};szf();
+ const prof=CMYKO.prof==='icc'&&typeof ICCP!=='undefined'&&ICCP?'icc':CMYKO.prof;
+ const job={v:1,name:S.doc.name||'Ontwerp',cmyk:PDFCM,prof,tac:CMYKO.tac,pureK:CMYKO.pureK,marks:!!o.marks,info:!!o.info,pages:[],imgs:[]};if(PDFCM&&prof==='icc')job.icc=u8b64(ICCP.bytes);
+ const rc={bx:ins-bl,by:ins-bl,bw:tw+2*bl,bh:th+2*bl,kr:o.rdpi/o.dpi};let nv=0,nr=0;
+ const MG=o.merge&&S.doc.merge?.rows?.length?S.doc.merge:null,mg0=MG?{i:MG.i,on:MG.on}:null,jobs=MG?MG.rows.flatMap((_,r)=>idx.map(i=>[i,r])):idx.map(i=>[i,-1]);
+ const w00=S.doc.w,h00=S.doc.h,SZ=new Map(idx.map(i=>[i,P?pgSize(i):{w:S.doc.w,h:S.doc.h}]));try{
+ for(let j=0;j<jobs.length;j++){const[i,rr]=jobs[j];{const z=SZ.get(i);S.doc.w=z.w;S.doc.h=z.h;szf();rc.bw=tw+2*bl;rc.bh=th+2*bl}if(rr>=0){MG.i=rr;MG.on=true;FV++;FLOWC.clear()}toast(`PDF voor drukwerk voorbereiden… pagina ${j+1} van ${jobs.length}`);await new Promise(r=>setTimeout(r,30));
+  const Ls=compLayers({page:P?i:undefined,layers:P?slotLayers(i):undefined}),R={gs:new Map(),sh:[],xo:[],cs:new Map(),w:null,job:{img:x=>{job.imgs.push(x);return job.imgs.length-1}},nv:0,nr:0},ops=[];
+  ops.push(`q 1 0 0 -1 0 ${pn(MH)} cm ${pr(s)} 0 0 ${pr(s)} ${pn(T-ins*s)} ${pn(T-ins*s)} cm\n${pn(rc.bx)} ${pn(rc.by)} ${pn(rc.bw)} ${pn(rc.bh)} re W n\n`);
+  if(!S.doc.transparent)ops.push(`${pdfCol(S.doc.bg,'rg')} ${pn(rc.bx)} ${pn(rc.by)} ${pn(rc.bw)} ${pn(rc.bh)} re f\n`);
+  let a0=0;{const ai=Ls.map(l=>l.type==='adj'&&l.visible).lastIndexOf(true);if(ai>=0){R.nr++;ops.push(await pdfFlatAdj(Ls.slice(0,ai+1),R,rc,o));for(const g of Ls.slice(0,ai+1))if(g.type==='text'&&g.visible)ops.push(pdfHidden(g));a0=ai+1}}
+  for(let a=a0;a<Ls.length;a++){const L=Ls[a];let e=a+1;while(e<Ls.length&&Ls[e].clip)e++;const grp=Ls.slice(a,e);a=e-1;if(!L.visible)continue;
+   if(grp.length===1&&pdfVec(L)){R.nv++;ops.push(L.type==='text'?pdfText(L,R,o)+pdfHidden(L):pdfShape(L,R))}else{R.nr++;ops.push(await pdfRaster(grp,R,rc,o));for(const g of grp)if(g.type==='text'&&g.visible)ops.push(pdfHidden(g))}}
+  ops.push('Q\n');nv+=R.nv;nr+=R.nr;
+  const raw=enc.encode(ops.join('')),z=await pdfDeflate(raw);
+  job.pages.push({pg:P?i+1:1,of:P?P.length:1,MW,MH,X0,Y0,X1,Y1,B,sl:slug*s,tw:Math.round(tw/mm),th:Math.round(th/mm),bl:Math.round(bl/mm),z:!!z,c:u8b64(z||raw),
+   gs:[...R.gs.values()].map(e=>`/${e.n} ${e.d}`).join(' '),sh:R.sh.map((d,q)=>`/Sh${q} ${d}`).join(' '),cs:[...R.cs.values()].map(e=>`/${e.n} ${e.d}`).join(' '),xo:R.xo})}
+ }finally{S.doc.w=w00;S.doc.h=h00;if(MG){MG.i=mg0.i;MG.on=mg0.on;FV++;FLOWC.clear();markDirty()}}
+ compLayers({});req();
+ for(const im of job.imgs)im.d=u8b64(im.d);
+ toast(tr('PDF voor drukwerk wordt op de server opgebouwd…'));
+ let r;try{r=await fetch(LSRV.print||'/api/print',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-Facetta':'1','X-Facetta-Device':window.FCT_DEV||''},body:JSON.stringify(job)})}catch(e){throw Object.assign(new Error('offline'),{srv:tr('Geen verbinding met de server. Een PDF voor drukwerk maken kan alleen online.')})}
+ if(!r.ok){let m='';try{m=(await r.json()).error}catch(e){}throw Object.assign(new Error(m||'server'),{srv:m?tr(m):tr('De server kon de PDF niet maken. Probeer het opnieuw.')})}
+ const blob=await r.blob();return{blob:new Blob([blob],{type:'application/pdf'}),n:job.pages.length,nv,nr,cmyk:PDFCM,mmW:Math.round(tw/mm),mmH:Math.round(th/mm)}}
 
 
 /* ---------- UI: menus ---------- */
@@ -2227,7 +2264,7 @@ function exportDlg(fmt,selOnly){
  const hasSel=selIds().length>0;
  modal('Exporteren',`<label class="f"><span>Bestandsnaam</span><input type="text" id="xN" value="${esc(slug(S.doc.name))}"></label><div class="g2"><label class="f"><span>Formaat</span><select id="xF"><option value="png">PNG</option><option value="jpg">JPEG</option><option value="webp">WebP</option><option value="pdf">PDF (afbeelding)</option><option value="vpdf">PDF voor drukwerk (vector)</option><option value="svg">SVG (vector)</option></select></label><label class="f"><span>Schaal</span><select id="xS">${[[.25,'25%'],[.5,'50%'],[1,'100%'],[1.5,'150%'],[2,'200%'],[3,'300%'],[4,'400%']].map(([v,n])=>`<option value="${v}"${v===1?' selected':''}>${n}</option>`).join('')}</select></label></div><label class="f r" id="xQr"><span>Kwaliteit</span><input type="range" id="xQ" min="40" max="100" value="92"><output id="xQo">92</output></label><label class="c" id="xTr"><input type="checkbox" id="xT" ${S.doc.transparent?'checked':''}><span>Transparante achtergrond</span></label><label class="c"><input type="checkbox" id="xO" ${selOnly&&hasSel?'checked':''} ${hasSel?'':'disabled'}><span>Alleen geselecteerde lagen (bijgesneden)</span></label><label class="c" id="xOlr"><input type="checkbox" id="xOl"><span>Tekst omzetten naar contouren (dan zijn de lettertypen niet nodig)</span></label><label class="c" id="xPr"><input type="checkbox" id="xP" checked><span>Alle pagina's (${pgCount()})</span></label><div id="xVr"><div class="g2"><label class="f"><span>Ontwerp</span><select id="xDpi"><option value="72">72 dpi</option><option value="96">96 dpi</option><option value="150">150 dpi</option><option value="200">200 dpi</option><option value="300">300 dpi</option></select></label><label class="f"><span>Foto's</span><select id="xRd"><option value="150">150 dpi</option><option value="300" selected>300 dpi</option></select></label></div><label class="f"><span>Afloop</span><select id="xBl"><option value="0">Geen afloop</option><option value="3" selected>3 mm toevoegen</option><option value="5">5 mm toevoegen</option><option value="in3">Zit al in het ontwerp (3 mm, rode lijn)</option></select></label><label class="f"><span>Kleuren</span><select id="xCm"><option value="cmyk" selected>CMYK (drukwerk)</option><option value="rgb">RGB</option></select></label><label class="c"><input type="checkbox" id="xPk" checked><span>Zwarte en grijze tekst alleen in zwart (K)</span></label><label class="c"><input type="checkbox" id="xKo" checked><span>Zwart overdrukken (geen witte randjes als de platen iets verschuiven)</span></label><label class="c"><input type="checkbox" id="xSr" checked><span>Tekst doorzoekbaar en kopieerbaar maken</span></label>${S.doc.merge?.rows?.length?`<label class="c"><input type="checkbox" id="xMg"><span>Gegevens samenvoegen: ${S.doc.merge.rows.length} records, elk op een eigen pagina</span></label>`:''}<div id="xPf" class="pfbar"></div><label class="c"><input type="checkbox" id="xMk" checked><span>Snijtekens en paspunten</span></label><label class="c"><input type="checkbox" id="xMi" checked><span>Paginagegevens in de marge</span></label></div><div class="pv"><img id="xImg" alt="Voorbeeld van de export"></div><p class="mut" id="xInfo">Voorbeeld maken…</p><p class="mut">${DL?'PDF (afbeelding) gaat uit van 150 dpi. Bij PDF voor drukwerk kies je zelf de resolutie van je ontwerp: daarmee ligt het formaat in millimeters vast.':'Downloaden is hier niet beschikbaar: klik met de rechtermuisknop op het voorbeeld en kies Afbeelding opslaan als.'}</p>`,[['Annuleren','cancel'],['Kopiëren','copy'],['Downloaden','dl',1]],async id=>{
   if(id==='copy'){try{const c=renderExport(+$('#xS').value,true);const b=await new Promise(r=>c.toBlob(r,'image/png'));await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);toast('Afbeelding gekopieerd')}catch(e){toast('Kopiëren wordt hier niet toegestaan')}}
-  if(id==='dl'){if(!DL){toast('Klik met de rechtermuisknop op het voorbeeld en kies Afbeelding opslaan als');return}const f0=$('#xF').value;if(f0==='vpdf'){const bt=M.querySelector('[data-mb="dl"]');bt.disabled=true;try{const r=await makePrintPDF(printOpts());xBlob=r.blob;if($('#xInfo'))$('#xInfo').textContent=`PDF klaar: ${(r.blob.size/1024/1024).toFixed(2)} MB · ${r.n} pagina${r.n>1?'’s':''} · ${r.nv} lagen als vector, ${r.nr} als afbeelding${r.cmyk?' · CMYK':' · RGB'}`}catch(e){console.error(e);toast('De PDF maken lukte niet');bt.disabled=false;return}bt.disabled=false}if(!xBlob)return;const ext=f0==='vpdf'?'pdf':f0;try{await DL.save({filename:(slug($('#xN').value)||'ontwerp')+'.'+ext,data:xBlob});closeModal();toast('Geëxporteerd')}catch(e){if(e?.code!=='declined')toast('Exporteren lukte niet ('+(e?.code||'fout')+')')}}
+  if(id==='dl'){if(!DL){toast('Klik met de rechtermuisknop op het voorbeeld en kies Afbeelding opslaan als');return}const f0=$('#xF').value;if(f0==='vpdf'){const bt=M.querySelector('[data-mb="dl"]');bt.disabled=true;try{const r=await makePrintPDF(printOpts());xBlob=r.blob;if($('#xInfo'))$('#xInfo').textContent=`PDF klaar: ${(r.blob.size/1024/1024).toFixed(2)} MB · ${r.n} pagina${r.n>1?'’s':''} · ${r.nv} lagen als vector, ${r.nr} als afbeelding${r.cmyk?' · CMYK':' · RGB'}`}catch(e){console.error(e);toast(e.srv||'De PDF maken lukte niet');bt.disabled=false;return}bt.disabled=false}if(!xBlob)return;const ext=f0==='vpdf'?'pdf':f0;try{await DL.save({filename:(slug($('#xN').value)||'ontwerp')+'.'+ext,data:xBlob});closeModal();toast('Geëxporteerd')}catch(e){if(e?.code!=='declined')toast('Exporteren lukte niet ('+(e?.code||'fout')+')')}}
  });
  if(fmt)$('#xF').value=fmt;$('#xDpi').value=String(guessDpi());try{pfBar()}catch(e){console.error(e)}
  const dlb=M.querySelector('[data-mb="dl"]');if(!DL)dlb.disabled=true;
@@ -2240,7 +2277,7 @@ function exportDlg(fmt,selOnly){
  M.querySelector('.mc').addEventListener('input',upd);M.querySelector('.mc').addEventListener('change',upd);upd();
 }
 function renderExport(k,transparent){const c=mkCanvas(1,1),only=$('#xO')?.checked&&!$('#xO').disabled?new Set(selIds()):null;composite(c,k,{transparent:only?true:transparent,only});if(only){const b=trimBounds(c);if(b){const o=cropTo(c,b);if(!transparent){const x=o.getContext('2d');x.globalCompositeOperation='destination-over';x.fillStyle=S.doc.bg;x.fillRect(0,0,o.width,o.height)}return o}}return c}
-const FEAT=[  ['Nieuw in 5.4',['Objecten in 3D aan elkaar koppelen: Koppelen aan ouder (Ctrl+P), Loskoppelen (Alt+P), Ouder selecteren (Shift+P)','Leeg object (groep) om onderdelen samen te verplaatsen','Ruisfilter na raytracing, ook bij animaties','Booleaanse bewerkingen tot honderd keer sneller, grote modellen op de achtergrond','Grote foto’s: direct voorbeeld bij aanpassingen, volle resolutie op de achtergrond','Verkleinde versies van grote foto’s bij uitzoomen','CMYK volgens de ISO 12647-2-doelwaarden (FOGRA39)','Eigen ICC-profiel van je drukker laden, ook opgenomen in de PDF','Melding op telefoons dat Facetta op computers en tablets werkt']],  ['Nieuw in 5.3: Facetta',['Nieuwe naam: Facetta · creative tools, met een eigen logo in de vorm van een geslepen edelsteen','Voorbeeldscène 3D-karakter Pim met zwaai-animatie, te openen via het welkomstvenster of 3D → Voorbeeld: 3D-karakter']],
+const FEAT=[  ['Nieuw in 5.5',['Werkruimtes in 3D: Indeling, Modelleren, Boetseren, Animatie en Renderen','Boetseren met penselen: ophogen, gladstrijken, platmaken, pakken en opblazen, ook gespiegeld','Modelleren: inzetten, afgeschuind extruderen, gladmaken en openingen vullen','Proportioneel bewerken: punten rondom bewegen zacht mee','Selectie: gekoppeld, groter, kleiner en omkeren','Sleutel-editor met sleutels verslepen en een curve-editor','Acht soorten overgangen tussen sleutels, zoals lineair, stuiteren en elastisch','Nabewerking bij renderen: gloed, vignet en filmkorrel','glTF, GLB en STL importeren, met kleuren en materialen','Vernieuwde vormgeving van de 3D-werkruimte']],  ['Nieuw in 5.4',['Objecten in 3D aan elkaar koppelen: Koppelen aan ouder (Ctrl+P), Loskoppelen (Alt+P), Ouder selecteren (Shift+P)','Leeg object (groep) om onderdelen samen te verplaatsen','Ruisfilter na raytracing, ook bij animaties','Booleaanse bewerkingen tot honderd keer sneller, grote modellen op de achtergrond','Grote foto’s: direct voorbeeld bij aanpassingen, volle resolutie op de achtergrond','Verkleinde versies van grote foto’s bij uitzoomen','CMYK volgens de ISO 12647-2-doelwaarden (FOGRA39)','Eigen ICC-profiel van je drukker laden, ook opgenomen in de PDF','Melding op telefoons dat Facetta op computers en tablets werkt']],  ['Nieuw in 5.3: Facetta',['Nieuwe naam: Facetta · creative tools, met een eigen logo in de vorm van een geslepen edelsteen','Voorbeeldscène 3D-karakter Pim met zwaai-animatie, te openen via het welkomstvenster of 3D → Voorbeeld: 3D-karakter']],
  ['Nieuw in 5.2: Ruimte Pro en talen',['Transformatiegrepen in beeld: pijlen, vlakken en midden om te verplaatsen, ringen om te draaien en blokjes om te schalen, met waarde tijdens het slepen','Gereedschappen Selecteren (Q), Verplaatsen (V), Draaien (R), Schalen (S) en Transformeren (T)','Navigatiekubus met assen: klik voor een aanzicht, sleep om te draaien; knoppen voor alles in beeld, camera, ortho, zoomen en verschuiven','Menu’s Object, Weergave, Animatie en Renderen, en een rechtsklikmenu in beeld','Verplaatsen met G, as vastzetten met X/Y/Z en een getal typen; Shift+D dupliceren en verplaatsen; Shift+A toevoegen bij de muis','Verbergen (H), andere verbergen, alles tonen (Alt+H), isoleren (/), transformaties wissen (Alt+G/R/S)','Numeriek toetsenbord voor aanzichten, stapgrootte en draaistap voor uitlijnen, beeld maximaliseren (Ctrl+Space)','Scène doorzoeken en hernoemen (F2 of dubbelklik), vorige en volgende sleutel, getalvelden verslepen','Statusbalk met sneltoetsen en statistieken in beeld','Interface in 11 talen: kies via Help → Taal of in het welkomstvenster']],
  ['Nieuw in 5.1: Ruimte 2',['Raytracing: echte reflecties, glas en water dat licht breekt, zachte schaduwen en scherptediepte, in het beeld en bij renderen','Schaduwen van alle lichten (tot vier), ook van puntlichten','Patronen en texturen: afbeelding of laag uit je ontwerp, schaakbord, hout, marmer, ruis, strepen, raster; projectie en reliëf','Bewerkmodus: punten en vlakken selecteren, verplaatsen, draaien, schalen, extruderen, onderverdelen, samenvoegen en verwijderen','Booleaans: vormen aftrekken, samenvoegen of overlappen, en vervormingen vast toepassen','Skeletten met botten, automatische gewichten en animatie per bot','Deeltjes, stof (doek) en vloeistof die per beeld worden berekend','Export naar GLB met materialen, texturen, lichten, camera en animatie; OBJ + MTL met texturen; 3MF in kleur; STL in millimeters','Video direct coderen naar MP4 of WebM, sneller dan realtime']],
  ['Nieuw in 5.0: Lumivorm en de 3D-werkruimte Ruimte',['Nieuwe naam: Lumivorm','Ruimte: 3D-werkruimte met eigen beeld, scènelijst, eigenschappen en tijdlijn','Vormen: kubus, bol, ico-bol, cilinder, kegel, piramide, torus, capsule, vlak','3D-tekst en lagen uit je ontwerp extruderen; draaivormen van een pad; OBJ importeren','Vervormingen zonder verlies: gladmaken, herhalen, spiegelen, twist, buigen, taps, golf, ruis, opblazen, bolvormig, holle schil','Materialen met metaal, ruwheid, dekking en gloed, met 12 voorinstellingen','Zon- en puntlichten, schaduwen, verloop- of transparante achtergrond, grond en nevel','Verplaatsen, draaien en schalen in het beeld, per as en op raster; weergaven voor, zij, boven, orthografisch en door de camera','Animatie met sleutelbeelden, auto-sleutel en voorinstellingen (draaitafel, zweven, stuiteren, verschijnen, camera rondom en inzoomen)','Renderen naar een laag of PNG met gladde randen; animatie als video, GIF of PNG-reeks; export naar OBJ en STL']],
@@ -2420,7 +2457,7 @@ function mergeDlg(){const m=S.doc.merge;
   if(id==='clr'){delete S.doc.merge;FV++;FLOWC.clear();markDirty();commit('Samenvoegen gewist');closeModal();return}
   if(id==='pdf'){const M2=S.doc.merge;if(!M2?.rows?.length){toast('Voeg eerst een lijst met gegevens toe');return}if(!DL){toast('Downloaden is hier niet beschikbaar');return}b.disabled=true;
    const plain=$('#mgK').value==='plain',o={dpi:docDpi(),bleed:plain?'0':'3',marks:!plain,info:false,rdpi:300,q:.9,all:false,cmyk:!plain,pureK:true,kOver:!plain,search:true,merge:true};
-   try{const r=await makePrintPDF(o);await DL.save({filename:(slug(S.doc.name)||'samenvoegen')+'-'+M2.rows.length+'-records.pdf',data:r.blob});toast(`PDF met ${r.n} pagina’s gemaakt`)}catch(e){if(e?.code!=='declined'){console.error(e);toast('De PDF maken lukte niet')}}b.disabled=false}});
+   try{const r=await makePrintPDF(o);await DL.save({filename:(slug(S.doc.name)||'samenvoegen')+'-'+M2.rows.length+'-records.pdf',data:r.blob});toast(`PDF met ${r.n} pagina’s gemaakt`)}catch(e){if(e?.code!=='declined'){console.error(e);toast(e.srv||'De PDF maken lukte niet')}}b.disabled=false}});
  const upd=()=>{const m=S.doc.merge,n=m?.rows?.length||0;$('#mgInfo').textContent=m?`${m.cols.length} kolommen · ${n} record${n===1?'':'s'} · klik op een veld om het in de geselecteerde tekst te zetten`:'Nog geen gegevens.';
   $('#mgFields').innerHTML=m?m.cols.map(c=>`<button data-mgf="${esc(c)}">{${esc(c)}}</button>`).join(''):'';$('#mgN').textContent=n?`Record ${m.i+1} van ${n}${m.on&&m.rows[m.i]?': '+m.rows[m.i][0]:''}`:'';
   for(const x of ['#mgPrev','#mgNext','#mgOn'])$(x).disabled=!n};
@@ -3581,7 +3618,7 @@ function renderImage(w,h,o={}){const gl=R3.gl,max=Math.min(gl.getParameter(gl.MA
  x.putImageData(id,0,0);R3.need=true;return c}
 /* keyframes */
 const CHS=['pos','rot','scl','tgt'];
-function chanAt(a,f){if(!a||!a.length)return null;if(f<=a[0].f)return a[0].v.slice();const n=a.length;if(f>=a[n-1].f)return a[n-1].v.slice();let i=0;while(i<n-2&&a[i+1].f<=f)i++;const A=a[i],B=a[i+1];let t=(f-A.f)/Math.max(1e-6,B.f-A.f);if(A.e!=='lin')t=t*t*(3-2*t);return A.v.map((x,k)=>x+(B.v[k]-x)*t)}
+function chanAt(a,f){if(!a||!a.length)return null;if(f<=a[0].f)return a[0].v.slice();const n=a.length;if(f>=a[n-1].f)return a[n-1].v.slice();let i=0;while(i<n-2&&a[i+1].f<=f)i++;const A=a[i],B=a[i+1];let t=(f-A.f)/Math.max(1e-6,B.f-A.f);t=EASE3(A.e,t);return A.v.map((x,k)=>x+(B.v[k]-x)*t)}
 function animApply(){const sc=SC(),f=sc.anim.frame;for(const o of sc.objs){const K=sc.anim.keys[o.id];if(!K)continue;for(const ch of CHS){const v=chanAt(K[ch],f);if(v&&o[ch]){if(o.par&&o.loc&&o.loc[ch])o.loc[ch]=v.slice();else o[ch]=v}}}par3resolve(true)}
 function setKey(o,chs,e){if(o&&o.par)par3resolve();const an=SC().anim,K=an.keys[o.id]||(an.keys[o.id]={}),f=Math.round(an.frame);for(const ch of chs){if(!o[ch])continue;const a=K[ch]||(K[ch]=[]),i=a.findIndex(k=>k.f===f),k={f,v:(o.par&&o.loc&&o.loc[ch]?o.loc[ch]:o[ch]).slice(),e:e||(i>=0?a[i].e:'ease')};if(i>=0)a[i]=k;else{a.push(k);a.sort((x,y)=>x.f-y.f)}}}
 function keyOnEdit(o,ch){const K=SC().anim.keys[o.id];if((K&&K[ch]&&K[ch].length)||R3.autoKey)setKey(o,[ch])}
@@ -3634,7 +3671,7 @@ function renderDlg(){const r=SC().render,hasCam=SC().objs.some(o=>o.type==='came
  <label class="f"><span>Resultaat</span><select id="rnO"><option value="layer">Als nieuwe laag in het 2D-ontwerp</option><option value="png">Downloaden als PNG</option></select></label><label class="f"><span>Renderer</span><select id="rnE"><option value="rt" ${(r.eng||'rt')==='rt'?'selected':''}>Raytracing: echt licht, glas en reflecties</option><option value="gl" ${r.eng==='gl'?'selected':''}>Snel (zoals het beeld)</option></select></label><label class="f"><span>Samples (raytracing)</span><input id="rnS" type="number" min="1" max="8192" value="${r.spp||128}"></label><label class="c"><input type="checkbox" id="rnDn" ${r.dn!==false?'checked':''}><span>Ruis verwijderen na het renderen</span></label><p class="mut">Raytracing berekent echte reflecties, breking door glas en water, zachte schaduwen van alle lichten en scherptediepte. Meer samples geven minder ruis maar duren langer.</p>`,[['Annuleren','cancel'],['Renderen','ok',1]],async k=>{
   if(k!=='ok')return;r.w=clamp(+$('#rnW').value||1600,16,8192);r.h=clamp(+$('#rnH').value||1200,16,8192);r.trans=$('#rnT').checked;const useCam=$('#rnC').value==='cam',out=$('#rnO').value,eng=$('#rnE').value,spp=clamp(+$('#rnS').value||128,1,8192);r.eng=eng;r.spp=spp;r.dn=$('#rnDn').checked;closeModal();toast('Renderen…');await tick();
   let c;try{c=eng==='rt'?await renderPT(r.w,r.h,{useCam,trans:r.trans,spp,denoise:r.dn,prog:(s,n)=>{if(s%32===0||s===n)toast('Raytracing: '+s+' van '+n+' samples')}}):renderImage(r.w,r.h,{useCam,trans:r.trans,ms:r.ms})}catch(e){console.error(e);toast(e.message||'Renderen lukte niet');return}
-  if(out==='png'){const b=await blobOf(c,'image/png');if(await saveFiles([{name:(slug(S.doc.name)||'render')+'-3d.png',data:new Uint8Array(await b.arrayBuffer())}]))toast('Render opgeslagen');return}
+  c=post3(c);if(out==='png'){const b=await blobOf(c,'image/png');if(await saveFiles([{name:(slug(S.doc.name)||'render')+'-3d.png',data:new Uint8Array(await b.arrayBuffer())}]))toast('Render opgeslagen');return}
   const s=Math.min(S.doc.w/c.width,S.doc.h/c.height,1),L=mk('image',{name:'3D-render',x:S.doc.w/2,y:S.doc.h/2,w:Math.round(c.width*s),h:Math.round(c.height*s),bmp:newBmp(c)});addLayer(L,'3D-render');toast(`Render als laag toegevoegd (${c.width} × ${c.height} px)`);markDirty()});
  M.querySelector('.mc').addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(!b)return;const v=b.dataset.rp;const[w,h]=v==='doc'?[S.doc.w,S.doc.h]:v.split('x').map(Number);$('#rnW').value=w;$('#rnH').value=h})}
 function animRenderDlg(){const an=SC().anim,hasCam=SC().objs.some(o=>o.type==='camera');
@@ -3643,7 +3680,7 @@ function animRenderDlg(){const an=SC().anim,hasCam=SC().objs.some(o=>o.type==='c
  <label class="f"><span>Renderer</span><select id="arE"><option value="gl">Snel (zoals het beeld)</option><option value="rt">Raytracing (langzaam, echt licht)</option></select></label><label class="f"><span>Samples per beeld (raytracing)</span><input id="arS" type="number" min="1" max="4096" value="48"></label><label class="c"><input type="checkbox" id="arDn" checked><span>Ruis verwijderen na het renderen</span></label><p class="mut">${an.fps} beelden per seconde. Video wordt direct gecodeerd als MP4 (of WebM), sneller dan realtime.</p>`,[['Annuleren','cancel'],['Renderen','ok',1]],async k=>{if(k!=='ok')return;
   const w=clamp(+$('#arW').value||720,64,1920),h=clamp(+$('#arH').value||405,64,1920),a=clamp(+$('#arA').value|0,0,an.len),b=clamp(+$('#arB').value|0,a+1,an.len),fmt=$('#arF').value,useCam=$('#arC').value==='cam',eng=$('#arE').value,spp=clamp(+$('#arS').value||48,1,4096),dn=$('#arDn').checked;closeModal();
   const n=b-a+1;if(n*w*h*4>900e6){toast('Te veel beelden voor dit formaat: maak het kleiner of korter');return}const f0=an.frame,frames=[];R3.playing=false;
-  try{for(let f=a;f<=b;f++){an.frame=f;animApply();frames.push({c:eng==='rt'?await renderPT(w,h,{useCam,spp,denoise:dn}):renderImage(w,h,{useCam,ms:4}),ms:1000/an.fps});if(eng==='rt'||f%10===0){toast(`Renderen: beeld ${f-a+1} van ${n}`);await tick()}}}finally{an.frame=f0;animApply();R3.need=true}
+  try{for(let f=a;f<=b;f++){an.frame=f;animApply();frames.push({c:post3(eng==='rt'?await renderPT(w,h,{useCam,spp,denoise:dn}):renderImage(w,h,{useCam,ms:4})),ms:1000/an.fps});if(eng==='rt'||f%10===0){toast(`Renderen: beeld ${f-a+1} van ${n}`);await tick()}}}finally{an.frame=f0;animApply();R3.need=true}
   const nm=(slug(S.doc.name)||'scene')+'-3d';try{if(fmt==='gif'){const u=await gifEncode(frames,w,h,{loop:true,dither:true,prog:(i,t)=>{if(i%10===0)toast(`GIF maken: beeld ${i} van ${t}`)}});if(await saveFiles([{name:nm+'.gif',data:u}]))toast('GIF opgeslagen')}
    else if(fmt==='png'){const files=[];for(let i=0;i<frames.length;i++){const bl=await blobOf(frames[i].c,'image/png');files.push({name:`${nm}-${String(a+i).padStart(4,'0')}.png`,data:new Uint8Array(await bl.arrayBuffer())})}if(await saveFiles(files,nm+'-beelden.zip'))toast(`${files.length} beelden opgeslagen`)}
    else{toast('Video opnemen…');const v=await recordVideo(frames,w,h);if(await saveFiles([{name:nm+'.'+v.ext,data:new Uint8Array(await v.blob.arrayBuffer())}]))toast('Video opgeslagen als '+v.ext.toUpperCase())}}catch(e){console.error(e);toast(e.message||'Exporteren lukte niet')}})}
@@ -3695,7 +3732,7 @@ function drawTrack(){const c=$('#r3trk');if(!c)return;const r=c.getBoundingClien
  const x=c.getContext('2d'),an=SC().anim,W=r.width,H=r.height,px=f=>8+(W-16)*f/Math.max(1,an.len);x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.03)';x.fillRect(0,0,W,H);
  const step=[1,2,5,10,15,30,60,120,300].find(s=>(W-16)/an.len*s>=46)||600;x.font='10px system-ui,sans-serif';x.textAlign='center';for(let f=0;f<=an.len;f+=Math.max(1,step/5)){const X=px(f),big=f%step===0;x.fillStyle=big?'rgba(220,224,235,.35)':'rgba(220,224,235,.14)';x.fillRect(Math.round(X),big?14:20,1,big?H-14:H-24);if(big){x.fillStyle='rgba(220,224,235,.55)';x.fillText(String(f),X,11)}}
  const sel=R3.sel;for(const[id,K]of Object.entries(an.keys)){const fs=new Set();for(const ch of Object.keys(K))for(const k of K[ch]||[])fs.add(k.f);const on=id===sel;x.fillStyle=on?'#ffc94a':'rgba(255,201,74,.28)';for(const f of fs){const X=px(f),Y=on?H*.62:H*.62;x.beginPath();x.moveTo(X,Y-5);x.lineTo(X+5,Y);x.lineTo(X,Y+5);x.lineTo(X-5,Y);x.closePath();x.fill()}}
- const X=px(an.frame);x.fillStyle='#4a8cff';x.fillRect(Math.round(X)-1,0,2,H);x.beginPath();x.moveTo(X-6,0);x.lineTo(X+6,0);x.lineTo(X,7);x.fill()}
+ const X=px(an.frame);x.fillStyle=ACC3;x.fillRect(Math.round(X)-1,0,2,H);x.beginPath();x.moveTo(X-6,0);x.lineTo(X+6,0);x.lineTo(X,7);x.fill()}
 function setFrame(f){const an=SC().anim;an.frame=clamp(f,0,an.len);animApply();R3.need=true;r3tl();if(R3.ptab==='obj'&&!R3.drag&&!document.activeElement?.closest?.('#r3pb'))r3panel()}
 /* ---------- overlay ---------- */
 function r3build(){if($('#r3'))return;const d=document.createElement('div');d.id='r3';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-label','Ruimte: 3D-werkruimte');
@@ -4077,7 +4114,7 @@ function editBar(){let b=$('#r3eb');const v=$('#r3 .r3v');if(!v)return;if(!R3.ed
  if(!b){b=document.createElement('div');b.id='r3eb';v.appendChild(b);b.addEventListener('click',e=>{const x=e.target.closest('[data-eo]');if(x)editOp(x.dataset.eo)})}
  const E=R3.edit;b.hidden=false;const hp=$('#r3help');if(hp)hp.hidden=true;
  b.innerHTML=`<b>Bewerkmodus</b><button data-eo="v" class="${E.mode==='v'?'on':''}" title="Punten (1)">Punten</button><button data-eo="f" class="${E.mode==='f'?'on':''}" title="Vlakken (2)">Vlakken</button><i></i><button data-eo="all" title="Alles of niets selecteren (A)">Alles</button><button data-eo="ext" title="Vlakken extruderen (E)">Extruderen</button><button data-eo="sub" title="Vlakken onderverdelen (D)">Onderverdelen</button><button data-eo="merge" title="Punten samenvoegen (M)">Samenvoegen</button><button data-eo="flip" title="Vlakken omdraaien">Omdraaien</button><button data-eo="del" title="Verwijderen (X of Delete)">Verwijderen</button><i></i><button data-eo="undo" title="Ongedaan maken (Ctrl+Z)">↶</button><button data-eo="done" class="pri" title="Klaar (Tab)">Klaar</button><span>${E.sel.size} ${E.mode==='v'?'punten':'vlakken'} geselecteerd · slepen op leeg vlak = kader · Alt+slepen = draaien om de scène</span>`}
-function editPointer(cv){let D=null;
+function editPointer(cv){sculptPointer(cv);let D=null;
  cv.addEventListener('pointerdown',e=>{if(!R3.edit||e.button!==0||e.altKey)return;e.stopImmediatePropagation();cv.setPointerCapture(e.pointerId);$('#r3menu').hidden=true;const[qx,qy]=_sPt3(e),E=R3.edit,hit=editHit(qx,qy);
   if(hit<0){D={m:'box',x0:qx,y0:qy,add:e.shiftKey};R3.box={x0:qx,y0:qy,x1:qx,y1:qy};return}
   if(e.shiftKey){if(E.sel.has(hit))E.sel.delete(hit);else E.sel.add(hit);R3.need=true;editBar();D=null;return}
@@ -4086,12 +4123,14 @@ function editPointer(cv){let D=null;
   D={m:'xf',vs,P0,c,cw,M,Mi:M4.inv(M),n,h0:v3a(ray.o,v3k(ray.d,t)),sx:qx,sy:qy,moved:false}},{capture:true});
  cv.addEventListener('pointermove',e=>{if(!R3.edit||!D)return;e.stopImmediatePropagation();const[qx,qy]=_sPt3(e);
   if(D.m==='box'){R3.box.x1=qx;R3.box.y1=qy;R3.need=true;return}
-  const dx=qx-D.sx,dy=qy-D.sy;if(!D.moved&&Math.abs(dx)+Math.abs(dy)<4)return;if(!D.moved){D.moved=true;editPush()}const E=R3.edit,P=E.m.p,ax=R3.axis,ai={x:0,y:1,z:2}[ax];
-  const lin3=(v)=>{const a=M4.tp(D.Mi,[0,0,0]),b=M4.tp(D.Mi,v);return v3s(b,a)};
+  const dx=qx-D.sx,dy=qy-D.sy;if(!D.moved&&Math.abs(dx)+Math.abs(dy)<4)return;if(!D.moved){D.moved=true;editPush();D.pw=R3.prop?editPropW(D.vs):null}const E=R3.edit,P=E.m.p,ax=R3.axis,ai={x:0,y:1,z:2}[ax];
+  const lin3=(v)=>{const a=M4.tp(D.Mi,[0,0,0]),b=M4.tp(D.Mi,v);return v3s(b,a)};let xf;
   if(R3.tool==='move'){const ray=ray3(qx,qy),t=v3d(v3s(D.cw,ray.o),D.n)/(v3d(ray.d,D.n)||1e-6);let dw=v3s(v3a(ray.o,v3k(ray.d,t)),D.h0);let dl=lin3(dw);if(ax!=null&&ai!=null){dl=[0,0,0];const u=[0,0,0];u[ai]=1;const uw=v3s(M4.tp(D.M,u),M4.tp(D.M,[0,0,0]));const s=v3d(dw,uw)/Math.max(1e-9,v3d(uw,uw));dl[ai]=s}
-   if(R3.snap||e.ctrlKey)dl=dl.map(v=>Math.round(v*8)/8);D.vs.forEach((v,j)=>{for(let d=0;d<3;d++)P[v*3+d]=D.P0[j][d]+dl[d]})}
-  else if(R3.tool==='rot'){let a=dx*.5;if(e.shiftKey)a=Math.round(a/15)*15;const r=[0,0,0];r[ai!=null?ai:1]=a;const R=M4.trs([0,0,0],r,[1,1,1]);D.vs.forEach((v,j)=>{const q=M4.tp(R,v3s(D.P0[j],D.c));for(let d=0;d<3;d++)P[v*3+d]=D.c[d]+q[d]})}
-  else{const f=Math.exp((dx-dy)*.006);D.vs.forEach((v,j)=>{for(let d=0;d<3;d++)P[v*3+d]=ai!=null&&d!==ai?D.P0[j][d]:D.c[d]+(D.P0[j][d]-D.c[d])*f})}
+   if(R3.snap||e.ctrlKey)dl=dl.map(v=>Math.round(v*8)/8);xf=(p,w)=>[p[0]+dl[0]*w,p[1]+dl[1]*w,p[2]+dl[2]*w]}
+  else if(R3.tool==='rot'){let a=dx*.5;if(e.shiftKey)a=Math.round(a/15)*15;const ix=ai!=null?ai:1,Rw=w=>{const r=[0,0,0];r[ix]=a*w;return M4.trs([0,0,0],r,[1,1,1])},R1=Rw(1);xf=(p,w)=>{const q=M4.tp(w===1?R1:Rw(w),v3s(p,D.c));return[D.c[0]+q[0],D.c[1]+q[1],D.c[2]+q[2]]}}
+  else{const f=Math.exp((dx-dy)*.006);xf=(p,w)=>{const g=1+(f-1)*w;return p.map((v,d)=>ai!=null&&d!==ai?v:D.c[d]+(v-D.c[d])*g)}}
+  D.vs.forEach((v,j)=>{const r=xf(D.P0[j],1);P[v*3]=r[0];P[v*3+1]=r[1];P[v*3+2]=r[2]});
+  if(D.pw)for(const q of D.pw){const r=xf(q.p,q.w);P[q.v*3]=r[0];P[q.v*3+1]=r[1];P[q.v*3+2]=r[2]}
   E.ver++;E.dirty=true;R3.need=true},{capture:true});
  const up=e=>{if(!R3.edit||!D)return;e.stopImmediatePropagation();if(D.m==='box'){const b=R3.box;R3.box=null;if(Math.abs(b.x1-b.x0)+Math.abs(b.y1-b.y0)<4){if(!D.add){R3.edit.sel.clear();editBar()}}else editBoxSel(b,D.add);R3.need=true}else if(D.moved)editBar();D=null};
  cv.addEventListener('pointerup',up,{capture:true});cv.addEventListener('pointercancel',up,{capture:true})}
@@ -4217,7 +4256,7 @@ async function matImage(m,S2=512){const pt=PATI[m.pat]||0;if(pt===1){const g=m.t
 const expObjs=()=>SC().objs.filter(o=>o.type==='mesh'&&o.vis&&o.disp!=='wire');
 async function exportGLB(){const sc=SC(),objs=expObjs();if(!objs.length){toast('Er staan geen zichtbare objecten in de scène');return}toast('GLB maken…');await tick();
  const bin=[],push=(arr,align=4)=>{let off=bin.reduce((a,b)=>a+b.byteLength,0);const pad=(align-off%align)%align;if(pad){bin.push(new Uint8Array(pad));off+=pad}const u=arr instanceof Uint8Array?arr:new Uint8Array(arr.buffer,arr.byteOffset,arr.byteLength);bin.push(u.slice());return{off,len:u.byteLength}};
- const J={asset:{version:'2.0',generator:'Facetta 5.4'},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[{byteLength:0}],extensionsUsed:[]},ext=new Set(),view=(arr,target)=>{const r=push(arr);J.bufferViews.push({buffer:0,byteOffset:r.off,byteLength:r.len,...(target?{target}:{})});return J.bufferViews.length-1},
+ const J={asset:{version:'2.0',generator:'Facetta 5.5'},scene:0,scenes:[{nodes:[]}],nodes:[],meshes:[],materials:[],accessors:[],bufferViews:[],buffers:[{byteLength:0}],extensionsUsed:[]},ext=new Set(),view=(arr,target)=>{const r=push(arr);J.bufferViews.push({buffer:0,byteOffset:r.off,byteLength:r.len,...(target?{target}:{})});return J.bufferViews.length-1},
   acc=(arr,type,cnt,mm)=>{J.accessors.push({bufferView:view(arr,type==='SCALAR'?undefined:34962),componentType:5126,count:cnt,type,...(mm||{})});return J.accessors.length-1},nodeOf=new Map();
  const texCache=new Map();
  for(const o of objs){const c=meshFor(o),sh=shade3(c.m,o.sm,o.ang),m=o.mat,col=lin(m.c),em=lin(m.emi||'#000000').map(v=>v*(m.ei||0)),mx=Math.max(...em),op=m.op??1;
@@ -4246,7 +4285,7 @@ async function exportGLB(){const sc=SC(),objs=expObjs();if(!objs.length){toast('
  const total=12+8+jsb.length+8+binLen+binPad,out=new Uint8Array(total),dv=new DataView(out.buffer);dv.setUint32(0,0x46546C67,true);dv.setUint32(4,2,true);dv.setUint32(8,total,true);dv.setUint32(12,jsb.length,true);dv.setUint32(16,0x4E4F534A,true);out.set(jsb,20);
  let o=20+jsb.length;dv.setUint32(o,binLen+binPad,true);dv.setUint32(o+4,0x004E4942,true);o+=8;for(const b of bin){out.set(b,o);o+=b.byteLength}
  R3.lastGLB=out;if(await saveFiles([{name:(slug(S.doc.name)||'scene')+'-3d.glb',data:out}]))toast(`GLB opgeslagen (${objs.length} objecten${J.animations?', met animatie':''})`)}
-async function exportOBJM(){const objs=expObjs();if(!objs.length){toast('Er staan geen zichtbare objecten in de scène');return}const nm=(slug(S.doc.name)||'scene')+'-3d',L=['# Facetta 5.4','mtllib '+nm+'.mtl'],MT=['# Facetta 5.4'],files=[];let vb=1,tb=1,nb=1;const done=new Map();
+async function exportOBJM(){const objs=expObjs();if(!objs.length){toast('Er staan geen zichtbare objecten in de scène');return}const nm=(slug(S.doc.name)||'scene')+'-3d',L=['# Facetta 5.5','mtllib '+nm+'.mtl'],MT=['# Facetta 5.5'],files=[];let vb=1,tb=1,nb=1;const done=new Map();
  for(const o of objs){const c=meshFor(o),sh=shade3(c.m,o.sm,o.ang),M=objM(o),Nm=M4.nrm(M),m=o.mat,mn='m_'+o.id;const img=await matImage(m),uv=img?uvsFor(o,sh):null;
   L.push('o '+o.name.replace(/\s+/g,'_'),'usemtl '+mn);for(let k=0;k<sh.cnt;k++){const p=M4.tp(M,[sh.pos[k*3],sh.pos[k*3+1],sh.pos[k*3+2]]);L.push(`v ${f3(p[0])} ${f3(p[1])} ${f3(p[2])}`)}
   for(let k=0;k<sh.cnt;k++){const x=sh.nrm[k*3],y=sh.nrm[k*3+1],z=sh.nrm[k*3+2],n=v3n([Nm[0]*x+Nm[3]*y+Nm[6]*z,Nm[1]*x+Nm[4]*y+Nm[7]*z,Nm[2]*x+Nm[5]*y+Nm[8]*z]);L.push(`vn ${f3(n[0])} ${f3(n[1])} ${f3(n[2])}`)}
@@ -4264,7 +4303,7 @@ async function exportPrint(kind,mm,floor){const W=worldTris().filter(w=>w.o.disp
   if(await saveFiles([{name:nm+'.stl',data:new Uint8Array(buf)}]))toast(`STL opgeslagen (${n.toLocaleString('nl-NL')} driehoeken, in mm)`);return}
  const X=[],res=[],cols=[];W.forEach((w,oi)=>{const m=weld({p:w.P.flatMap(zup),i:w.I},1e-4);const V=[];for(let q=0;q<m.p.length;q+=3)V.push(`<vertex x="${+m.p[q].toFixed(4)}" y="${+m.p[q+1].toFixed(4)}" z="${+m.p[q+2].toFixed(4)}"/>`);const T=[];for(let t=0;t<m.i.length;t+=3)T.push(`<triangle v1="${m.i[t]}" v2="${m.i[t+1]}" v3="${m.i[t+2]}"/>`);
   cols.push(`<base name="${esc(w.o.name)}" displaycolor="${w.o.mat.c.toUpperCase()}FF"/>`);res.push(`<object id="${oi+2}" type="model" name="${esc(w.o.name)}" pid="1" pindex="${oi}"><mesh><vertices>${V.join('')}</vertices><triangles>${T.join('')}</triangles></mesh></object>`);X.push(`<item objectid="${oi+2}"/>`)});
- const model=`<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="nl-NL" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Application">Facetta 5.4</metadata><resources><basematerials id="1">${cols.join('')}</basematerials>${res.join('')}</resources><build>${X.join('')}</build></model>`;
+ const model=`<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="nl-NL" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Application">Facetta 5.5</metadata><resources><basematerials id="1">${cols.join('')}</basematerials>${res.join('')}</resources><build>${X.join('')}</build></model>`;
  const enc=s=>new TextEncoder().encode(s),zip=makeZip([{name:'[Content_Types].xml',data:enc('<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>')},{name:'_rels/.rels',data:enc('<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')},{name:'3D/3dmodel.model',data:enc(model)}]);
  R3.last3MF=zip;if(await saveFiles([{name:nm+'.3mf',data:zip}]))toast(`3MF opgeslagen (${W.length} objecten, in mm)`)}
 
@@ -4289,7 +4328,7 @@ function muxWebM(ch,codec,w,h){const last=ch[ch.length-1],dur=(last.t+last.d)/10
  for(const c of ch){const t=Math.round(c.t/1000);if(!cur||c.key||t-ct>30000){if(cur)cl.push(ebml(0x1F43B675,eU(0xE7,ct),...cur));cur=[];ct=t}const hd=new Uint8Array(4);hd[0]=0x81;new DataView(hd.buffer).setInt16(1,t-ct);hd[3]=c.key?0x80:0;cur.push(ebml(0xA3,hd,c.data))}
  if(cur)cl.push(ebml(0x1F43B675,eU(0xE7,ct),...cur));
  const head=ebml(0x1A45DFA3,eU(0x4286,1),eU(0x42F7,1),eU(0x42F2,4),eU(0x42F3,8),eS(0x4282,'webm'),eU(0x4287,2),eU(0x4285,2));
- const seg=ebml(0x18538067,ebml(0x1549A966,eU(0x2AD7B1,1000000),eS(0x4D80,'Facetta'),eS(0x5741,'Facetta 5.4'),eF(0x4489,dur)),ebml(0x1654AE6B,ebml(0xAE,eU(0xD7,1),eU(0x73C5,1),eU(0x83,1),eS(0x86,codec.startsWith('vp09')?'V_VP9':'V_VP8'),ebml(0xE0,eU(0xB0,w),eU(0xBA,h)))),...cl);
+ const seg=ebml(0x18538067,ebml(0x1549A966,eU(0x2AD7B1,1000000),eS(0x4D80,'Facetta'),eS(0x5741,'Facetta 5.5'),eF(0x4489,dur)),ebml(0x1654AE6B,ebml(0xAE,eU(0xD7,1),eU(0x73C5,1),eU(0x83,1),eS(0x86,codec.startsWith('vp09')?'V_VP9':'V_VP8'),ebml(0xE0,eU(0xB0,w),eU(0xBA,h)))),...cl);
  const out=new Uint8Array(head.length+seg.length);out.set(head,0);out.set(seg,head.length);return out}
 async function encodeVideo(frames,W,H){W&=~1;H&=~1;const fps=Math.max(1,Math.round(1000/(frames[0].ms||33.3))),br=Math.round(Math.min(40e6,W*H*fps*.16));
  const cands=[['avc1.640033','mp4'],['avc1.4d0033','mp4'],['avc1.42e033','mp4'],['vp09.00.40.08','webm'],['vp8','webm']];let cfg=null,kind=null;
@@ -5501,10 +5540,10 @@ function bindLayout(){bindPages();bindRtePanel();bindSty();document.fonts?.addEv
 
 /* ---------- start screen: version, loading progress, what's new, shortcuts, about ---------- */
 const SPL_IC={"cube":"<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M12 3l8 4.5v9L12 21l-8-4.5v-9z\"/><path d=\"M4 7.5l8 4.5 8-4.5M12 12v9\"/></svg>","plus":"<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg>","leaf":"<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 19c0-8 6-14 14-14 0 8-6 14-14 14zM5 19l8-8\"/></svg>","note":"<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18V6l10-2v12\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"16\" cy=\"16\" r=\"3\"/></svg>","pages":"<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 3h9l3 3v13H8zM4 7v14h12\"/></svg>","folder":"<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 7h6l2 2h10v10H3z\"/></svg>","list":"<svg viewBox=\"0 0 24 24\" width=\"20\" height=\"20\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1\"/></svg>"};
-const APP={name:'Facetta',ver:'5.4',code:'Zenit',build:'2026.12.27'};
-const SPL_NEW=[['cmyk','Drukwerk: FOGRA39 en ICC','Het ingebouwde drukmodel volgt de ISO 12647-2-doelwaarden voor gestreken papier. Laad het ICC-profiel van je drukker: het wordt gebruikt voor de omrekening en gaat mee in de PDF.'],['3d','3D sneller en netter','Objecten aan elkaar koppelen (Ctrl+P), een ruisfilter na raytracing en tot honderd keer snellere booleaanse bewerkingen.'],['px','Grote foto’s','Aanpassingen tonen direct een voorbeeld en rekenen de volle resolutie op de achtergrond uit. Uitgezoomd tekent Facetta met verkleinde versies.'],['3d','Ruimte Pro','Grepen om te verplaatsen, draaien en schalen in beeld, een navigatiekubus, eigen menu’s, een statusbalk met sneltoetsen en verplaatsen met G, X/Y/Z en getallen.'],['help','11 talen','De interface in het Nederlands, Engels, Spaans, Frans, Duits, Portugees, Russisch, Chinees, Japans, Hindi en Arabisch.'],['3d','Ruimte 2: raytracing en meer','Echt licht met glas en reflecties, texturen, punten en vlakken bewerken, booleans, skeletten, deeltjes, stof, vloeistof en export naar GLB en 3MF.'],['3d','Ruimte: 3D','Een complete 3D-werkruimte: vormen, 3D-tekst, materialen, lichten, animatie en renderen naar je ontwerp.'],['help','Hulp en toegankelijkheid','Handleiding met zoeken, rondleiding, meetgereedschap, proef voor kleurenblindheid, aanraakmodus en een Engelse interface.'],['export','Exporteren','Onderdelen op 1× en 2×, geanimeerde GIF, video en EPS met vectoren.'],['tabs','Werken en bestanden','Meerdere documenten in tabbladen, herstelversies, PSD, eigen sneltoetsen, acties en batchverwerking.'],['layout','Layout en typografie','Woordafbreking, tekstomloop, tabellen, inhoudsopgave, meerdere basispagina’s, spreads en eigen lettertypen.'],['vec','Vector','Exacte vormbewerkingen, vormbouwer, pad verschuiven, patronen, symbolen en tekst op een pad.'],['hist','Historie en kanalen','Momentopnamen, historiepenseel, kanalen, opgeslagen selecties, grijswaarden, vectormaskers en laagcomposities.'],['photo','Fotobewerking','Aanpassingslagen, vervormen en uitvloeien, onderwerp en lucht selecteren, snelmasker en nieuwe penseelpunten.'],['merge','Samenvoegen en afdrukken','Naamkaartjes en uitnodigingen vanuit een lijst, documentkleuren voor je huisstijl en afdrukken in tegels.'],['pf','Preflight en millimeters','Werk in millimeters, laat je ontwerp controleren op drukfouten en los ze met één klik op.'],['spot','Steunkleuren en overdrukken','Vaste drukinkten als aparte plaat, overdrukken per laag en een overdrukvoorbeeld.'],['cmyk','CMYK voor drukwerk','CMYK-waarden in het kleurpaneel, drukproef op het scherm, kleurbereikwaarschuwing en een PDF in CMYK.'],['pdf','PDF voor drukwerk','Scherpe vector-PDF met tekst als contouren, verlopen, afloop van 3 of 5 mm, snijtekens en paspunten.'],['pg','Layout en pagina’s','Meerdere pagina’s, een basispagina, tekstkaders met kolommen die doorlopen, en alinea- en tekenstijlen.'],['vec','Vector en logo’s','Pengereedschap, ankerpunten, vormen combineren, afbeeldingen overtrekken en SVG openen en opslaan.'],['px','Selecties en maskers','Selectiekader, lasso en toverstaf, laagmaskers, herstelpenseel, slim vullen en curven.'],['ui','Vernieuwde werkruimte','Compacte panelen, documenttab, navigator, inklapbare secties en waarden die je versleept.']];
+const APP={name:'Facetta',ver:'5.5',code:'Zenit',build:'2026.12.28'};
+const SPL_NEW=[['3d','Ruimte 3: boetseren en animeren','Werkruimtes voor modelleren, boetseren, animatie en renderen. Penselen om vormen te boetseren, een sleutel-editor met curven en acht soorten overgangen, gloed bij renderen en import van glTF, GLB en STL.'],['cmyk','Drukwerk: FOGRA39 en ICC','Het ingebouwde drukmodel volgt de ISO 12647-2-doelwaarden voor gestreken papier. Laad het ICC-profiel van je drukker: het wordt gebruikt voor de omrekening en gaat mee in de PDF.'],['3d','3D sneller en netter','Objecten aan elkaar koppelen (Ctrl+P), een ruisfilter na raytracing en tot honderd keer snellere booleaanse bewerkingen.'],['px','Grote foto’s','Aanpassingen tonen direct een voorbeeld en rekenen de volle resolutie op de achtergrond uit. Uitgezoomd tekent Facetta met verkleinde versies.'],['3d','Ruimte Pro','Grepen om te verplaatsen, draaien en schalen in beeld, een navigatiekubus, eigen menu’s, een statusbalk met sneltoetsen en verplaatsen met G, X/Y/Z en getallen.'],['help','11 talen','De interface in het Nederlands, Engels, Spaans, Frans, Duits, Portugees, Russisch, Chinees, Japans, Hindi en Arabisch.'],['3d','Ruimte 2: raytracing en meer','Echt licht met glas en reflecties, texturen, punten en vlakken bewerken, booleans, skeletten, deeltjes, stof, vloeistof en export naar GLB en 3MF.'],['3d','Ruimte: 3D','Een complete 3D-werkruimte: vormen, 3D-tekst, materialen, lichten, animatie en renderen naar je ontwerp.'],['help','Hulp en toegankelijkheid','Handleiding met zoeken, rondleiding, meetgereedschap, proef voor kleurenblindheid, aanraakmodus en een Engelse interface.'],['export','Exporteren','Onderdelen op 1× en 2×, geanimeerde GIF, video en EPS met vectoren.'],['tabs','Werken en bestanden','Meerdere documenten in tabbladen, herstelversies, PSD, eigen sneltoetsen, acties en batchverwerking.'],['layout','Layout en typografie','Woordafbreking, tekstomloop, tabellen, inhoudsopgave, meerdere basispagina’s, spreads en eigen lettertypen.'],['vec','Vector','Exacte vormbewerkingen, vormbouwer, pad verschuiven, patronen, symbolen en tekst op een pad.'],['hist','Historie en kanalen','Momentopnamen, historiepenseel, kanalen, opgeslagen selecties, grijswaarden, vectormaskers en laagcomposities.'],['photo','Fotobewerking','Aanpassingslagen, vervormen en uitvloeien, onderwerp en lucht selecteren, snelmasker en nieuwe penseelpunten.'],['merge','Samenvoegen en afdrukken','Naamkaartjes en uitnodigingen vanuit een lijst, documentkleuren voor je huisstijl en afdrukken in tegels.'],['pf','Preflight en millimeters','Werk in millimeters, laat je ontwerp controleren op drukfouten en los ze met één klik op.'],['spot','Steunkleuren en overdrukken','Vaste drukinkten als aparte plaat, overdrukken per laag en een overdrukvoorbeeld.'],['cmyk','CMYK voor drukwerk','CMYK-waarden in het kleurpaneel, drukproef op het scherm, kleurbereikwaarschuwing en een PDF in CMYK.'],['pdf','PDF voor drukwerk','Scherpe vector-PDF met tekst als contouren, verlopen, afloop van 3 of 5 mm, snijtekens en paspunten.'],['pg','Layout en pagina’s','Meerdere pagina’s, een basispagina, tekstkaders met kolommen die doorlopen, en alinea- en tekenstijlen.'],['vec','Vector en logo’s','Pengereedschap, ankerpunten, vormen combineren, afbeeldingen overtrekken en SVG openen en opslaan.'],['px','Selecties en maskers','Selectiekader, lasso en toverstaf, laagmaskers, herstelpenseel, slim vullen en curven.'],['ui','Vernieuwde werkruimte','Compacte panelen, documenttab, navigator, inklapbare secties en waarden die je versleept.']];
 const SPL_KEYS=[['V','Verplaatsen'],['T','Tekst en tekstkaders'],['P','Pen'],['M','Selectiekader'],['B','Penseel'],['J','Herstelpenseel'],['Ctrl+Z','Ongedaan maken'],['Ctrl+J','Laag dupliceren'],['Ctrl+G','Groeperen'],['Ctrl+E','Exporteren'],['Ctrl+K','Opdracht zoeken'],['Spatie','Canvas verschuiven'],['Ctrl+0','Passend in venster'],['Page Up/Down','Vorige of volgende pagina']];
-const SPL_HIST=[['5.4','Zenit','Objecten koppelen in 3D, ruisfilter, snelle booleans, grote foto’s op de achtergrond, FOGRA39 en eigen ICC-profielen, melding op telefoons.'],['5.3','Zenit','Nieuwe naam Facetta · creative tools, en het 3D-karakter Pim met zwaai-animatie'],['5.2','Zenit','Ruimte Pro: transformatiegrepen in beeld, navigatiekubus, menu’s, statusbalk, nieuwe sneltoetsen en 11 talen'],['5.1','Zenit','Raytracing, texturen, bewerkmodus, booleans, skeletten, simulaties, GLB, 3MF en snelle video'],['5.0','Zenit','Nieuwe naam Lumivorm en de 3D-werkruimte Ruimte'],['4.10','Dageraad','Meten, kleurenblindheid, aanraken, Engels en handleiding'],['4.9','Dageraad','Onderdelen exporteren, GIF, video en EPS'],['4.8','Dageraad','Tabbladen, herstelversies, PSD, werkruimte, sneltoetsen, acties, batch en opmerkingen'],['4.7','Dageraad','Woordafbreking, tekstomloop, tabellen, inhoudsopgave, basispagina’s en eigen lettertypen'],['4.6','Dageraad','Exacte vormbewerkingen, vormbouwer, patronen, symbolen en tekst op een pad'],['4.5','Dageraad','Momentopnamen, historiepenseel, kanalen, vectormaskers en laagcomposities'],['4.4','Dageraad','Aanpassingslagen, vervormen, uitvloeien, slim selecteren en penseelpunten'],['4.3','Dageraad','Documentkleuren, gegevens samenvoegen, afdrukken en spellingcontrole'],['4.2','Dageraad','Millimeters, preflight, steunkleuren, overdrukken en doorzoekbare PDF-tekst'],['4.1','Dageraad','CMYK voor drukwerk en een opstartscherm voordat de app start'],['4.0','','Drukwerk-PDF, layout en pagina’s, welkomstvenster'],['3.2','','Vector: pen, ankerpunten, vormen combineren, SVG'],['3.1','','Pixelselecties, laagmaskers, herstelpenseel, curven'],['3.0','','Werkruimte als desktopprogramma'],['2.0','','Ruim honderd nieuwe functies en laagstijlen'],['1.0','','Eerste versie met posterontwerp']];
+const SPL_HIST=[['5.5','Zenit','Werkruimtes in 3D, boetseren, sleutel-editor met curven en overgangen, nabewerking bij renderen en import van glTF, GLB en STL.'],['5.4','Zenit','Objecten koppelen in 3D, ruisfilter, snelle booleans, grote foto’s op de achtergrond, FOGRA39 en eigen ICC-profielen, melding op telefoons.'],['5.3','Zenit','Nieuwe naam Facetta · creative tools, en het 3D-karakter Pim met zwaai-animatie'],['5.2','Zenit','Ruimte Pro: transformatiegrepen in beeld, navigatiekubus, menu’s, statusbalk, nieuwe sneltoetsen en 11 talen'],['5.1','Zenit','Raytracing, texturen, bewerkmodus, booleans, skeletten, simulaties, GLB, 3MF en snelle video'],['5.0','Zenit','Nieuwe naam Lumivorm en de 3D-werkruimte Ruimte'],['4.10','Dageraad','Meten, kleurenblindheid, aanraken, Engels en handleiding'],['4.9','Dageraad','Onderdelen exporteren, GIF, video en EPS'],['4.8','Dageraad','Tabbladen, herstelversies, PSD, werkruimte, sneltoetsen, acties, batch en opmerkingen'],['4.7','Dageraad','Woordafbreking, tekstomloop, tabellen, inhoudsopgave, basispagina’s en eigen lettertypen'],['4.6','Dageraad','Exacte vormbewerkingen, vormbouwer, patronen, symbolen en tekst op een pad'],['4.5','Dageraad','Momentopnamen, historiepenseel, kanalen, vectormaskers en laagcomposities'],['4.4','Dageraad','Aanpassingslagen, vervormen, uitvloeien, slim selecteren en penseelpunten'],['4.3','Dageraad','Documentkleuren, gegevens samenvoegen, afdrukken en spellingcontrole'],['4.2','Dageraad','Millimeters, preflight, steunkleuren, overdrukken en doorzoekbare PDF-tekst'],['4.1','Dageraad','CMYK voor drukwerk en een opstartscherm voordat de app start'],['4.0','','Drukwerk-PDF, layout en pagina’s, welkomstvenster'],['3.2','','Vector: pen, ankerpunten, vormen combineren, SVG'],['3.1','','Pixelselecties, laagmaskers, herstelpenseel, curven'],['3.0','','Werkruimte als desktopprogramma'],['2.0','','Ruim honderd nieuwe functies en laagstijlen'],['1.0','','Eerste versie met posterontwerp']];
 let SPL={tab:'start',done:false,closed:false};
 const splShow=()=>{try{return localStorage.getItem('lumen-splash')!=='0'}catch(e){return true}};
 function bootProg(p,msg){const b=$('#bootBar'),m=$('#bootMsg'),c=$('#bootPct');if(b)b.style.width=Math.max(4,p)+'%';if(m)m.textContent=msg;if(c)c.textContent=Math.round(p)+'%';return new Promise(r=>requestAnimationFrame(()=>setTimeout(r,16)))}
@@ -5863,7 +5902,7 @@ function r3keysPro(e){if(!R3.on)return;const tg=e.target,typing=/INPUT|TEXTAREA|
  else h=false;
  if(h){e.preventDefault();e.stopImmediatePropagation()}}
 
-function b12Init(){const sl=setLang;setLang=function(l,q){sl(l,q);if(R3.on){['#r3sb .hint','#r3hud','#r3stats'].forEach(s=>{const e=$(s);if(e)e.dataset.s=''});r3hudPro()}};removeEventListener('keydown',r3keys2,true);const k2=r3keys2;addEventListener('keydown',e=>{r3keysPro(e);if(!e.defaultPrevented)k2(e)},true);
+function b12Init(){const sl=setLang;setLang=function(l,q){sl(l,q);if(R3.on){['#r3sb .hint','#r3hud','#r3stats'].forEach(s=>{const e=$(s);if(e)e.dataset.s=''});r3hudPro()}};removeEventListener('keydown',r3keys2,true);const k2=r3keys2;addEventListener('keydown',e=>{r3keys55(e);if(!e.defaultPrevented)r3keysPro(e);if(!e.defaultPrevented)k2(e)},true);
  const rb=r3build;r3build=function(){const had=!!$('#r3');rb();if(!had)r3pro()};
  r3hud=r3hudPro;
  const ro=r3outline;r3outline=function(){ro();const ol=$('#r3ol');if(!ol)return;const q=($('#r3q')?.value||'').trim().toLowerCase(),sc=SC();ol.querySelectorAll('li[data-id]').forEach(li=>{const o=sc.objs.find(x=>x.id===li.dataset.id);li.dataset.t=o?(o.type==='light'?'light':o.type==='camera'?'camera':o.type==='arm'?'arm':'mesh'):'';li.hidden=!!q&&!(o&&o.name.toLowerCase().includes(q));li.querySelector('span')?.classList.add('no-i18n')});const c=$('#r3cnt');if(c)c.textContent=sc.objs.length}
@@ -6156,13 +6195,37 @@ Object.assign(ACT,{iccLoad,iccBuiltIn});
 'Ingebouwd profiel: FOGRA39':'Built-in profile: FOGRA39|Perfil integrado: FOGRA39|Profil intégré : FOGRA39|Integriertes Profil: FOGRA39|Perfil integrado: FOGRA39|Встроенный профиль: FOGRA39|内置配置文件：FOGRA39|内蔵プロファイル: FOGRA39|अंतर्निहित प्रोफ़ाइल: FOGRA39|الملف المدمج: FOGRA39'};
  const L=['en','es','fr','de','pt','ru','zh','ja','hi','ar'],have=new Set(I18K);for(const[k,s]of Object.entries(X)){if(have.has(k))continue;const v=s.split('|');I18K.push(k);L.forEach((l,i)=>I18D[l].push(v[i]))}for(const k in I18MAP)delete I18MAP[k]})();
 setTimeout(iccRestore,0);
+(function(){const X={'PDF voor drukwerk wordt op de server opgebouwd…':'Building the print PDF on the server…|Creando el PDF de impresión en el servidor…|Création du PDF d’impression sur le serveur…|Druck-PDF wird auf dem Server erstellt…|A criar o PDF de impressão no servidor…|PDF для печати создаётся на сервере…|正在服务器上生成印刷 PDF…|サーバーで印刷用 PDF を作成しています…|सर्वर पर प्रिंट PDF बनाई जा रही है…|يتم إنشاء ملف PDF للطباعة على الخادم…',
+'Geen verbinding met de server. Een PDF voor drukwerk maken kan alleen online.':'No connection to the server. Print PDFs can only be made online.|Sin conexión con el servidor. Los PDF de impresión solo se pueden crear en línea.|Pas de connexion au serveur. Les PDF d’impression se créent uniquement en ligne.|Keine Verbindung zum Server. Druck-PDFs lassen sich nur online erstellen.|Sem ligação ao servidor. Os PDF de impressão só podem ser criados online.|Нет связи с сервером. PDF для печати можно создать только онлайн.|无法连接服务器。印刷 PDF 只能在线生成。|サーバーに接続できません。印刷用 PDF はオンラインでのみ作成できます。|सर्वर से कनेक्शन नहीं है। प्रिंट PDF केवल ऑनलाइन बनाई जा सकती है।|لا يوجد اتصال بالخادم. لا يمكن إنشاء ملفات PDF للطباعة إلا عبر الإنترنت.',
+'De server kon de PDF niet maken. Probeer het opnieuw.':'The server could not make the PDF. Please try again.|El servidor no pudo crear el PDF. Inténtalo de nuevo.|Le serveur n’a pas pu créer le PDF. Réessayez.|Der Server konnte das PDF nicht erstellen. Bitte erneut versuchen.|O servidor não conseguiu criar o PDF. Tente novamente.|Серверу не удалось создать PDF. Попробуйте ещё раз.|服务器无法生成 PDF。请重试。|サーバーで PDF を作成できませんでした。もう一度お試しください。|सर्वर PDF नहीं बना सका। फिर से कोशिश करें।|تعذّر على الخادم إنشاء ملف PDF. حاول مرة أخرى.',
+'Facetta is al op andere apparaten in gebruik':'Facetta is already in use on other devices|Facetta ya se usa en otros dispositivos|Facetta est déjà utilisé sur d’autres appareils|Facetta wird bereits auf anderen Geräten verwendet|O Facetta já está a ser usado noutros dispositivos|Facetta уже используется на других устройствах|Facetta 已在其他设备上使用|Facetta は他のデバイスで使用中です|Facetta पहले से दूसरे डिवाइस पर उपयोग में है|Facetta قيد الاستخدام بالفعل على أجهزة أخرى',
+'Je kunt Facetta op 2 apparaten tegelijk gebruiken. Meld in je account een ander apparaat af om hier verder te werken.':'You can use Facetta on 2 devices at a time. Sign out another device in your account to continue here.|Puedes usar Facetta en 2 dispositivos a la vez. Cierra sesión en otro dispositivo desde tu cuenta para seguir aquí.|Vous pouvez utiliser Facetta sur 2 appareils à la fois. Déconnectez un autre appareil dans votre compte pour continuer ici.|Du kannst Facetta auf 2 Geräten gleichzeitig nutzen. Melde in deinem Konto ein anderes Gerät ab, um hier weiterzuarbeiten.|Pode usar o Facetta em 2 dispositivos ao mesmo tempo. Termine a sessão noutro dispositivo na sua conta para continuar aqui.|Facetta можно использовать на 2 устройствах одновременно. Отключите другое устройство в своём аккаунте, чтобы продолжить здесь.|Facetta 可同时在 2 台设备上使用。请在账户中注销另一台设备，以便在此继续使用。|Facetta は同時に 2 台まで使用できます。ここで続けるには、アカウントで別のデバイスをサインアウトしてください。|आप Facetta को एक साथ 2 डिवाइस पर उपयोग कर सकते हैं। यहाँ जारी रखने के लिए अपने खाते में किसी दूसरे डिवाइस को साइन आउट करें।|يمكنك استخدام Facetta على جهازين في الوقت نفسه. سجّل خروج جهاز آخر من حسابك لمتابعة العمل هنا.'};
+ const L=['en','es','fr','de','pt','ru','zh','ja','hi','ar'],have=new Set(I18K);for(const[k,s]of Object.entries(X)){if(have.has(k))continue;const v=s.split('|');I18K.push(k);L.forEach((l,i)=>I18D[l].push(v[i]))}for(const k in I18MAP)delete I18MAP[k]})();
 
+/*@local-print*/
 function pdfOI(Wr){if(CMYKO.prof==='icc'&&ICCP){const s=Wr.add('/N 4',ICCP.bytes);return '<< /Type /OutputIntent /S /GTS_PDFX /OutputConditionIdentifier '+pdfStr(ICCP.name)+' /Info '+pdfStr(ICCP.name)+' /DestOutputProfile '+s+' 0 R >>'}
  return '<< /Type /OutputIntent /S /GTS_PDFX /OutputConditionIdentifier (FOGRA39) /RegistryName (http://www.color.org) /OutputCondition (Offset commercial and specialty printing according to ISO 12647-2:2004 / Amd 1, paper type 1 or 2) /Info (Coated FOGRA39 \\(ISO 12647-2:2004\\)) >>'}
+/*@end-local-print*/
 /* ---------- licentie en proefperiode ---------- */
 const LIC={days:90,pub:{kty:'EC',crv:'P-256',x:'nKSDRORr8XNLUvC49rtt7RzfYrC_dRvLVINIyBEWrCk',y:'yjKFi6IvKyUKqrYwSX8NOK-1nR_lK1xua7-nip_IoIQ'},site:'https://ischabiesbrouck.github.io/facetta/',state:null,gate:false};
 const LDAY=864e5;
-function licBuyUrl(){return LIC.site+(LANG==='nl'?'#prijs':'en/#pricing')}
+const LSRV=window.FACETTA_SRV||null;
+async function licSrvVerify(tok){const m=String(tok||'').match(/^([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/);if(!m)return null;
+ try{const k=await crypto.subtle.importKey('jwk',LSRV.pub,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+  if(!await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,licB64.dec(m[2]),new TextEncoder().encode(m[1])))return null;
+  const p=JSON.parse(new TextDecoder().decode(licB64.dec(m[1])));return p&&p.v===1?p:null}catch(e){return null}}
+async function licSrvLoad(){const now=Date.now();let rec=null,reason=null;
+ try{const r=await fetch(LSRV.ent,{credentials:'same-origin',cache:'no-store',headers:{'X-Facetta-Device':window.FCT_DEV||''}});const j=await r.json().catch(()=>({}));
+  if(r.ok&&j.token){rec={tok:j.token,at:now};try{localStorage.setItem('facetta-ent',JSON.stringify(rec))}catch(e){}}
+  else{reason=j.reason||'none';try{localStorage.removeItem('facetta-ent')}catch(e){}}}
+ catch(e){reason='offline';try{rec=JSON.parse(localStorage.getItem('facetta-ent')||'null')}catch(_){}}
+ let p=rec?await licSrvVerify(rec.tok):null;
+ if(p&&(p.exp<now||(window.FCT_OWNER&&p.sub!==window.FCT_OWNER)))p=null;
+ if(!p){LIC.state={srv:true,lic:null,left:0,ends:0,expired:true,reason};return LIC.state}
+ const srvNow=now+(p.iat-rec.at);const lic=p.st==='licensed'?{n:p.n,d:p.ld,ln:p.ln}:null;
+ const left=lic?0:Math.max(0,Math.ceil((p.te-srvNow)/LDAY));
+ LIC.state={srv:true,lic,left,ends:p.te,canceled:!!p.c,expired:!lic&&p.te<=srvNow,reason:null};return LIC.state}
+function licBuyUrl(){if(LSRV)return LSRV.acct;return LIC.site+(LANG==='nl'?'#prijs':'en/#pricing')}
 function licCookie(k,v){if(v===undefined){try{const m=document.cookie.match(new RegExp('(?:^|; )'+k+'=([^;]*)'));return m?decodeURIComponent(m[1]):null}catch(e){return null}}try{document.cookie=k+'='+encodeURIComponent(v)+';max-age=315360000;path=/;SameSite=Lax'}catch(e){}}
 function licIdb(op,val){return new Promise(res=>{let done=false;const fin=v=>{if(!done){done=true;res(v)}};setTimeout(()=>fin(null),1500);try{const r=indexedDB.open('facetta-lic',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onerror=()=>fin(null);r.onsuccess=()=>{try{const db=r.result,tx=db.transaction('kv',op==='get'?'readonly':'readwrite'),st=tx.objectStore('kv');if(op==='get'){const g=st.get('s');g.onsuccess=()=>fin(g.result||null);g.onerror=()=>fin(null)}else{st.put(val,'s');tx.oncomplete=()=>fin(true);tx.onerror=()=>fin(false)}}catch(e){fin(null)}}}catch(e){fin(null)}})}
 const licB64={dec:s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))}};
@@ -6172,7 +6235,7 @@ async function licVerify(code){
   const ok=await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,licB64.dec(m[2]),new TextEncoder().encode(m[1]));if(!ok)return null;
   const p=JSON.parse(new TextDecoder().decode(licB64.dec(m[1])));return p&&p.v===1?p:null}catch(e){return null}}
 async function licSave(st){const o={start:st.start,last:st.last,key:st.key||null};try{localStorage.setItem('facetta-lic',JSON.stringify(o))}catch(e){}licCookie('fct_t',o.start+'.'+o.last);await licIdb('put',o)}
-async function licLoad(){
+async function licLoad(){if(LSRV)return licSrvLoad();
  let ls=null;try{ls=JSON.parse(localStorage.getItem('facetta-lic')||'null')}catch(e){}
  const db=await licIdb('get'),ck=(licCookie('fct_t')||'').split('.'),now=Date.now();
  const ok=v=>typeof v==='number'&&v>1.6e12;
@@ -6195,26 +6258,26 @@ function licBadge(){let b=$('#bLic');const s=LIC.state;if(!s)return;
 function licStatusHTML(){const s=LIC.state;if(!s)return'';
  if(s.lic){const who=s.lic.n||s.lic.e||'';return `<div class="lic-ok"><b>Facetta is geactiveerd</b>${who?`<div class="lic-row"><span>Gelicentieerd aan</span><b class="no-i18n">${esc(who)}</b></div>`:''}${s.lic.d?`<div class="lic-row"><span>Uitgegeven op</span><b class="no-i18n">${esc(licDate(s.lic.d))}</b></div>`:''}</div>`}
  const pct=Math.round(100*(LIC.days-s.left)/LIC.days);
- return `<p>Je gebruikt de gratis proefversie van Facetta. Alle functies werken.</p><div class="lic-bar"><i style="width:${pct}%"></i></div><div class="lic-row"><span>Dagen over</span><b>${s.left}</b></div><div class="lic-row"><span>Proefperiode eindigt op</span><b class="no-i18n">${esc(licDate(s.ends))}</b></div><p class="lic-mu">Na de proefperiode betaal je eenmalig €25. Geen abonnement.</p>`}
+ return `<p>Je gebruikt de gratis proefversie van Facetta. Alle functies werken.</p><div class="lic-bar"><i style="width:${pct}%"></i></div><div class="lic-row"><span>Dagen over</span><b>${s.left}</b></div><div class="lic-row"><span>Proefperiode eindigt op</span><b class="no-i18n">${esc(licDate(s.ends))}</b></div><p class="lic-mu">${LSRV?(s.canceled?'Je hebt opgezegd. Er wordt niets afgeschreven.':'Na de proefperiode wordt eenmalig €25 afgeschreven, tenzij je eerder opzegt in je account.'):'Na de proefperiode betaal je eenmalig €25. Geen abonnement.'}</p>`}
 function licInputHTML(){return `<label class="f lic-f"><span>Licentiecode</span><input type="text" id="licIn" spellcheck="false" autocomplete="off" placeholder="Plak hier je licentiecode"></label><p id="licMsg" class="lic-msg" role="status"></p>`}
 async function licActivate(inp,msg){const v=inp.value.trim();const p=await licVerify(v);
  if(!p){msg.textContent=tr('Deze code is niet geldig. Controleer of je de hele code hebt geplakt.');msg.className='lic-msg bad';inp.focus();return false}
  const s=LIC.state;s.key=v.replace(/\s+/g,'');await licSave(s);await licLoad();licBadge();toast(tr('Licentie geactiveerd. Bedankt!'));licGateHide();return true}
 function licDlg(){if(!LIC.state)return;const s=LIC.state;
- modal(tr('Licentie'),`<div class="licd">${licStatusHTML()}${s.lic?'':licInputHTML()}</div>`,s.lic?[['Sluiten','cancel',true]]:[['Licentie kopen','buy'],['Activeren','act',true]],async id=>{
+ modal(tr('Licentie'),`<div class="licd">${licStatusHTML()}${s.lic||LSRV?'':licInputHTML()}</div>`,LSRV?[['Mijn account','buy'],['Sluiten','cancel',true]]:s.lic?[['Sluiten','cancel',true]]:[['Licentie kopen','buy'],['Activeren','act',true]],async id=>{
   if(id==='buy')window.open(licBuyUrl(),'_blank','noopener');
   if(id==='act'){if(await licActivate($('#licIn'),$('#licMsg')))closeModal()}});
  setTimeout(()=>{const i=$('#licIn');if(i)i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')M.querySelector('[data-mb="act"]')?.click()})},30)}
 function licGateShow(){if(LIC.gate)return;LIC.gate=true;try{closeSplash()}catch(e){}try{closeModal()}catch(e){}
  let g=$('#licGate');if(!g){g=document.createElement('div');g.id='licGate';g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-labelledby','lgT');document.body.appendChild(g)}
- g.innerHTML=`<div class="lg-card"><svg class="pg-art" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#natArt"/></svg><div class="lg-ov"></div><div class="lg-in"><div class="lg-top"><i class="pg-logo"></i><div><b class="no-i18n">Facetta</b><span class="no-i18n">creative tools</span></div></div><h1 id="lgT">Je proefperiode is voorbij</h1><p>Bedankt voor het uitproberen van Facetta. Je ontwerpen staan nog veilig in deze browser.</p><p>Koop een licentie van €25 om verder te werken, of bewaar je werk eerst als projectbestand.</p><div class="lg-btns"><button class="lg-pri" data-lg="buy">Licentie kopen</button><button data-lg="key">Licentiecode invoeren</button><button data-lg="save">Mijn werk bewaren</button></div><div class="lg-key" hidden>${licInputHTML()}<button class="lg-pri" data-lg="act">Activeren</button></div></div></div>`;
+ g.innerHTML=`<div class="lg-card"><svg class="pg-art" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#natArt"/></svg><div class="lg-ov"></div><div class="lg-in"><div class="lg-top"><i class="pg-logo"></i><div><b class="no-i18n">Facetta</b><span class="no-i18n">creative tools</span></div></div>${LSRV?`<h1 id="lgT">${LIC.state&&LIC.state.reason==='devices'?'Facetta is al op andere apparaten in gebruik':LIC.state&&LIC.state.reason==='login'?'Log in om verder te werken':LIC.state&&LIC.state.reason==='offline'?'Facetta kan je toegang niet controleren':'Je hebt geen toegang meer tot Facetta'}</h1><p>Je ontwerpen staan nog veilig in deze browser.</p><p>${LIC.state&&LIC.state.reason==='devices'?'Je kunt Facetta op 2 apparaten tegelijk gebruiken. Meld in je account een ander apparaat af om hier verder te werken.':LIC.state&&LIC.state.reason==='offline'?'Maak verbinding met internet. Facetta controleert minstens eens per week of je toegang hebt.':'Ga naar je account om Facetta te kopen of opnieuw in te loggen. Bewaar je werk eerst als projectbestand als je wilt.'}</p><div class="lg-btns"><button class="lg-pri" data-lg="buy">Naar mijn account</button><button data-lg="save">Mijn werk bewaren</button></div>`:`<h1 id="lgT">Je proefperiode is voorbij</h1><p>Bedankt voor het uitproberen van Facetta. Je ontwerpen staan nog veilig in deze browser.</p><p>Koop een licentie van €25 om verder te werken, of bewaar je werk eerst als projectbestand.</p><div class="lg-btns"><button class="lg-pri" data-lg="buy">Licentie kopen</button><button data-lg="key">Licentiecode invoeren</button><button data-lg="save">Mijn werk bewaren</button></div>`}<div class="lg-key" hidden>${licInputHTML()}<button class="lg-pri" data-lg="act">Activeren</button></div></div></div>`;
  g.hidden=false;
  g.onclick=async e=>{const b=e.target.closest('[data-lg]');if(!b)return;const a=b.dataset.lg;
   if(a==='buy')window.open(licBuyUrl(),'_blank','noopener');
   if(a==='save'){try{saveProject()}catch(err){toast(String(err))}}
   if(a==='key'){const k=g.querySelector('.lg-key');k.hidden=false;g.querySelector('#licIn').focus()}
   if(a==='act')licActivate(g.querySelector('#licIn'),g.querySelector('#licMsg'))};
- g.querySelector('#licIn').addEventListener('keydown',e=>{if(e.key==='Enter')g.querySelector('[data-lg="act"]').click()});
+ if(!LSRV)g.querySelector('#licIn').addEventListener('keydown',e=>{if(e.key==='Enter')g.querySelector('[data-lg="act"]').click()});
  setTimeout(()=>g.querySelector('.lg-pri')?.focus(),50)}
 function licGateHide(){LIC.gate=false;const g=$('#licGate');if(g){g.hidden=true;g.innerHTML=''}}
 addEventListener('keydown',e=>{if(!LIC.gate)return;const g=$('#licGate');if(g&&g.contains(e.target)&&e.key!=='Escape')return;e.stopImmediatePropagation();if(e.key!=='Tab')e.preventDefault()},true);
@@ -6222,7 +6285,8 @@ function licRemind(){const s=LIC.state;if(!s||s.lic||s.expired)return;const step
  let seen=0;try{seen=+localStorage.getItem('facetta-lic-n')||0}catch(e){}if(seen===step)return;try{localStorage.setItem('facetta-lic-n',String(step))}catch(e){}
  setTimeout(()=>toast(tr('Je proefperiode eindigt bijna')+': '+s.left+' '+tr(s.left===1?'dag':'dagen')),2500)}
 async function licInit(){for(let i=0;i<400&&document.body.classList.contains('booting');i++)await new Promise(r=>setTimeout(r,50));await new Promise(r=>setTimeout(r,500));await licLoad();licBadge();if(LIC.state.expired)licGateShow();else licRemind();
- setInterval(async()=>{await licLoad();licBadge();if(LIC.state.expired)licGateShow()},30*60*1000)}
+ setInterval(async()=>{await licLoad();licBadge();if(LIC.state.expired)licGateShow()},30*60*1000);
+ if(LSRV)addEventListener('focus',async()=>{if(!LIC.gate)return;await licLoad();licBadge();if(!LIC.state.expired)licGateHide()})}
 {const st=document.createElement('style');st.textContent=`
 #bLic{height:22px;min-height:22px;padding:0 10px;border-radius:6px;border:1px solid rgba(242,184,75,.45);background:rgba(242,184,75,.1);color:#f5d08a;font-size:12px;white-space:nowrap;cursor:pointer}
 #bLic:hover{background:rgba(242,184,75,.2)}#bLic.warn{border-color:rgba(229,72,77,.7);background:rgba(229,72,77,.14);color:#ffb8ba}#bLic[hidden]{display:none}
@@ -6271,6 +6335,17 @@ async function licInit(){for(let i=0;i<400&&document.body.classList.contains('bo
 'Je proefperiode eindigt bijna':'Your trial ends soon|Tu prueba termina pronto|Votre essai se termine bientôt|Dein Testzeitraum endet bald|Seu teste termina em breve|Пробный период скоро закончится|你的试用期即将结束|試用期間がまもなく終了します|आपकी परीक्षण अवधि जल्द समाप्त होगी|فترتك التجريبية تنتهي قريبًا',
 'Proefversie: alle functies, 90 dagen gratis':'Trial: every feature, free for 90 days|Prueba: todas las funciones, 90 días gratis|Essai : toutes les fonctions, 90 jours gratuits|Testversion: alle Funktionen, 90 Tage kostenlos|Teste: todos os recursos, 90 dias grátis|Пробная версия: все функции, 90 дней бесплатно|试用版：全部功能，免费 90 天|試用版：全機能を 90 日間無料|परीक्षण संस्करण: सभी सुविधाएँ, 90 दिन मुफ़्त|نسخة تجريبية: جميع الميزات، مجانًا لمدة 90 يومًا'};
  const L=['en','es','fr','de','pt','ru','zh','ja','hi','ar'],have=new Set(I18K);for(const[k,s]of Object.entries(X)){if(have.has(k))continue;const v=s.split('|');I18K.push(k);L.forEach((l,i)=>I18D[l].push(v[i]))}for(const k in I18MAP)delete I18MAP[k]})();
+(()=>{const X={"Mijn account":"My account|Mi cuenta|Mon compte|Mein Konto|Minha conta|Мой аккаунт|我的账户|マイアカウント|मेरा खाता|حسابي",
+"Naar mijn account":"Go to my account|Ir a mi cuenta|Aller à mon compte|Zu meinem Konto|Ir para minha conta|Перейти в аккаунт|前往我的账户|マイアカウントへ|मेरे खाते पर जाएँ|الانتقال إلى حسابي",
+"Je hebt opgezegd. Er wordt niets afgeschreven.":"You have cancelled. Nothing will be charged.|Has cancelado. No se cobrará nada.|Vous avez résilié. Rien ne sera prélevé.|Du hast gekündigt. Es wird nichts abgebucht.|Você cancelou. Nada será cobrado.|Вы отменили подписку. Ничего не будет списано.|你已取消。不会扣款。|解約済みです。請求は発生しません。|आपने रद्द कर दिया है। कोई शुल्क नहीं लिया जाएगा।|لقد ألغيت. لن يتم خصم أي مبلغ.",
+"Na de proefperiode wordt eenmalig €25 afgeschreven, tenzij je eerder opzegt in je account.":"After the trial, €25 is charged once unless you cancel earlier in your account.|Tras la prueba se cobran 25 € una sola vez, salvo que canceles antes en tu cuenta.|Après l’essai, 25 € sont prélevés une seule fois, sauf si vous résiliez avant dans votre compte.|Nach dem Testzeitraum werden einmalig 25 € abgebucht, sofern du nicht vorher in deinem Konto kündigst.|Após o teste, 25 € são cobrados uma única vez, a menos que você cancele antes na sua conta.|После пробного периода один раз списывается 25 €, если вы не отмените раньше в аккаунте.|试用期结束后将一次性扣款 25 欧元，除非你提前在账户中取消。|試用期間後、アカウントで事前に解約しない限り 25 ユーロが一度だけ請求されます。|परीक्षण के बाद एक बार €25 लिया जाएगा, जब तक आप पहले अपने खाते में रद्द न करें।|بعد الفترة التجريبية يُخصم 25 يورو مرة واحدة، ما لم تُلغِ مسبقًا من حسابك.",
+"Log in om verder te werken":"Log in to keep working|Inicia sesión para seguir trabajando|Connectez-vous pour continuer|Melde dich an, um weiterzuarbeiten|Entre para continuar trabalhando|Войдите, чтобы продолжить работу|登录以继续工作|作業を続けるにはログインしてください|काम जारी रखने के लिए लॉग इन करें|سجّل الدخول لمواصلة العمل",
+"Facetta kan je toegang niet controleren":"Facetta cannot check your access|Facetta no puede comprobar tu acceso|Facetta ne peut pas vérifier votre accès|Facetta kann deinen Zugang nicht prüfen|O Facetta não consegue verificar seu acesso|Facetta не может проверить ваш доступ|Facetta 无法验证你的访问权限|Facetta がアクセス権を確認できません|Facetta आपकी पहुँच की जाँच नहीं कर पा रहा है|لا يستطيع Facetta التحقق من صلاحية وصولك",
+"Je hebt geen toegang meer tot Facetta":"You no longer have access to Facetta|Ya no tienes acceso a Facetta|Vous n’avez plus accès à Facetta|Du hast keinen Zugang mehr zu Facetta|Você não tem mais acesso ao Facetta|У вас больше нет доступа к Facetta|你已无法访问 Facetta|Facetta へのアクセス権がなくなりました|अब आपके पास Facetta की पहुँच नहीं है|لم يعد لديك وصول إلى Facetta",
+"Je ontwerpen staan nog veilig in deze browser.":"Your designs are still safe in this browser.|Tus diseños siguen guardados en este navegador.|Vos créations sont toujours en sécurité dans ce navigateur.|Deine Entwürfe sind weiterhin sicher in diesem Browser.|Seus designs continuam salvos neste navegador.|Ваши проекты по-прежнему сохранены в этом браузере.|你的设计仍安全地保存在此浏览器中。|デザインはこのブラウザーに安全に保存されています。|आपके डिज़ाइन अब भी इस ब्राउज़र में सुरक्षित हैं।|تصاميمك لا تزال محفوظة بأمان في هذا المتصفح.",
+"Maak verbinding met internet. Facetta controleert minstens eens per week of je toegang hebt.":"Connect to the internet. Facetta checks your access at least once a week.|Conéctate a internet. Facetta comprueba tu acceso al menos una vez por semana.|Connectez-vous à internet. Facetta vérifie votre accès au moins une fois par semaine.|Verbinde dich mit dem Internet. Facetta prüft deinen Zugang mindestens einmal pro Woche.|Conecte-se à internet. O Facetta verifica seu acesso pelo menos uma vez por semana.|Подключитесь к интернету. Facetta проверяет доступ не реже раза в неделю.|请连接互联网。Facetta 每周至少验证一次你的访问权限。|インターネットに接続してください。Facetta は少なくとも週に一度アクセス権を確認します。|इंटरनेट से कनेक्ट करें। Facetta हफ़्ते में कम से कम एक बार आपकी पहुँच जाँचता है।|اتصل بالإنترنت. يتحقق Facetta من وصولك مرة أسبوعيًا على الأقل.",
+"Ga naar je account om Facetta te kopen of opnieuw in te loggen. Bewaar je werk eerst als projectbestand als je wilt.":"Go to your account to buy Facetta or log in again. Save your work as a project file first if you like.|Ve a tu cuenta para comprar Facetta o volver a iniciar sesión. Si quieres, guarda antes tu trabajo como archivo de proyecto.|Allez dans votre compte pour acheter Facetta ou vous reconnecter. Enregistrez d’abord votre travail comme fichier de projet si vous le souhaitez.|Gehe zu deinem Konto, um Facetta zu kaufen oder dich erneut anzumelden. Speichere deine Arbeit vorher als Projektdatei, wenn du möchtest.|Vá para sua conta para comprar o Facetta ou entrar novamente. Se quiser, salve antes seu trabalho como arquivo de projeto.|Перейдите в аккаунт, чтобы купить Facetta или снова войти. При желании сначала сохраните работу как файл проекта.|前往你的账户购买 Facetta 或重新登录。如有需要，可先将作品保存为项目文件。|アカウントで Facetta を購入するか、再度ログインしてください。必要なら先に作品をプロジェクトファイルとして保存してください。|Facetta खरीदने या फिर से लॉग इन करने के लिए अपने खाते पर जाएँ। चाहें तो पहले अपना काम प्रोजेक्ट फ़ाइल के रूप में सहेजें।|انتقل إلى حسابك لشراء Facetta أو تسجيل الدخول مجددًا. احفظ عملك أولًا كملف مشروع إن أردت."};
+ const L=['en','es','fr','de','pt','ru','zh','ja','hi','ar'],have=new Set(I18K);for(const[k,s]of Object.entries(X)){if(have.has(k))continue;const v=s.split('|');I18K.push(k);L.forEach((l,i)=>I18D[l].push(v[i]))}for(const k in I18MAP)delete I18MAP[k]})();
 Object.assign(ACT,{license:()=>licDlg()});
 setTimeout(licInit,600);
 
@@ -6288,7 +6363,7 @@ function buildUI(){
  pb.addEventListener('input',e=>{const id=e.target.id;if(id==='cFg'||id==='cBg'){if(id==='cFg')S.fg=e.target.value;else S.bg2=e.target.value;syncSwatches();const hx=$(id==='cFg'?'#hexFg':'#hexBg');if(hx)hx.value=e.target.value}});
  pb.addEventListener('change',e=>{const id=e.target.id;if(id==='hexFg'||id==='hexBg'){let v=e.target.value.trim();if(!v.startsWith('#'))v='#'+v;if(/^#[0-9a-f]{3}$/i.test(v))v='#'+v.slice(1).split('').map(c=>c+c).join('');if(/^#[0-9a-f]{6}$/i.test(v))setFg(v.toLowerCase(),id==='hexBg');else toast('Gebruik een hex-kleur, bijvoorbeeld #f2b84b')}if(id==='cFg')setFg(e.target.value)});
  ACT.eyeDrop=async()=>{try{const r=await new EyeDropper().open();setFg(r.sRGBHex)}catch(e){}};
- setTool('move');try{b7Init()}catch(e){console.error(e)}try{b9Init()}catch(e){console.error(e)}try{b10Init()}catch(e){console.error(e)}try{b11Init()}catch(e){console.error(e)}try{b12Init()}catch(e){console.error(e)}
+ setTool('move');try{b7Init()}catch(e){console.error(e)}try{b9Init()}catch(e){console.error(e)}try{b10Init()}catch(e){console.error(e)}try{b11Init()}catch(e){console.error(e)}try{b12Init()}catch(e){console.error(e)}try{b13Init()}catch(e){console.error(e)}
 }
 async function start(data){
  bindSplash();await bootProg(12,'Interface opbouwen…');
@@ -6306,6 +6381,404 @@ async function start(data){
  fit();fitted=true;markDirty();renderPanel();renderLayers();
  splFinish();sessRestore();
 }
+const CSS55=`#r3{--rac:#e8a33d;--racs:rgba(232,163,61,.15);--rb0:#111215;--rb1:#18191d;--rb2:#1f2025;--rb3:#282a30;--rln:#2a2c33;background:var(--rb0);grid-template-rows:auto minmax(0,1fr) auto auto auto}
+#r3 .r3h{height:40px;background:var(--rb1);border-bottom:1px solid #0a0a0c;gap:6px;padding:0 8px}
+#r3 .r3brand{padding-right:2px}
+#r3 .r3ws{display:flex;align-self:stretch;flex:none;margin:0 4px 0 2px;border-left:1px solid var(--rln);border-right:1px solid var(--rln)}
+#r3 .r3ws button{height:100%;min-height:0;border:0;border-radius:0;background:none;padding:0 13px;color:var(--tx2);font-size:12.5px;box-shadow:inset 0 -2px 0 transparent}
+#r3 .r3ws button:hover{color:var(--tx);background:rgba(255,255,255,.035)}
+#r3 .r3ws button.on{color:var(--tx);background:rgba(255,255,255,.05);box-shadow:inset 0 -2px 0 var(--rac)}
+#r3 .r3h .r3go{background:var(--rac);border-color:var(--rac);color:#1b1306;font-weight:600}
+#r3 .r3h .r3go:hover{background:#f0b14f}
+#r3 .r3shelf button.on,#r3 .r3trans #r3play.on,#r3 .r3g button.on{background:var(--rac);color:#1b1306;box-shadow:none;border-color:var(--rac)}
+#r3 .r3seg button.on,#r3 .r3navb button.on,#r3 .r3t button.on{background:rgba(232,163,61,.17);color:#f4c27a;box-shadow:inset 0 0 0 1px rgba(232,163,61,.28);border-color:transparent}
+#r3 .r3axg button.on{color:#f4c27a}
+#r3 .r3mode button.on{background:rgba(255,255,255,.1);color:var(--tx)}
+#r3 .r3v{background:radial-gradient(120% 90% at 50% 35%,#1d1e23,#0d0e11)}
+#r3 .r3m{grid-template-columns:minmax(0,1fr) 320px;gap:0;background:#0a0a0c}
+#r3 .r3p{background:var(--rb1);border-left:1px solid #0a0a0c}
+#r3 .r3ph{background:var(--rb1)}
+#r3 #r3ol{border-bottom:0;max-height:34%}
+#r3 #r3ol li.on{background:var(--racs);box-shadow:inset 2px 0 0 var(--rac)}
+#r3 .r3srch:focus-within{border-color:var(--rac)}
+#r3 .r3props{flex:1;min-height:0;display:grid;grid-template-columns:40px minmax(0,1fr);border-top:1px solid var(--rln)}
+#r3 #r3tabs{display:flex;flex-direction:column;gap:3px;padding:8px 4px;border:0;border-right:1px solid var(--rln);background:var(--rb0)}
+#r3 #r3tabs button{width:32px;height:32px;min-height:0;padding:0;border:0;border-radius:7px;background:none;color:var(--mu);display:grid;place-items:center;box-shadow:none}
+#r3 #r3tabs button span{display:none}
+#r3 #r3tabs button:hover{color:var(--tx);background:var(--rb3)}
+#r3 #r3tabs button.on{color:var(--rac);background:var(--racs)}
+#r3 #r3pb{padding:0 12px 18px;min-height:0}
+#r3 .r3pt{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;margin:0 -12px 4px;padding:0 12px;height:36px;background:var(--rb1);border-bottom:1px solid var(--rln);font-size:12px}
+#r3 .r3pt svg{color:var(--rac);flex:none}#r3 .r3pt b{font-weight:600}#r3 .r3pt span{margin-left:auto;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62%}
+#r3 #r3pb h4{display:flex;align-items:center;gap:8px;margin:16px 0 7px;font-size:10.5px;letter-spacing:.08em;color:var(--mu)}
+#r3 #r3pb h4::after{content:'';flex:1;height:1px;background:var(--rln)}
+#r3 #r3pb input[type=number],#r3 #r3pb input[type=text],#r3 #r3pb select{background:var(--rb0);border-color:var(--rln)}
+#r3 #r3pb input:focus,#r3 #r3pb select:focus{border-color:var(--rac);outline:none}
+#r3 #r3pb input[type=range]{accent-color:var(--rac)}
+#r3 #r3pb button.pri{background:var(--rac);border-color:var(--rac);color:#1b1306}
+#r3 .md3{background:var(--rb2);border-color:var(--rln)}
+.r3sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin:10px 0 2px;background:var(--rln);border:1px solid var(--rln);border-radius:8px;overflow:hidden}
+.r3sum div{background:var(--rb2);padding:9px 2px;text-align:center;min-width:0}.r3sum b{display:block;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}.r3sum span{display:block;font-size:10px;color:var(--mu);overflow:hidden;text-overflow:ellipsis}
+.r3qa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.r3qa button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 2px 7px;min-height:0;height:auto;background:var(--rb2);border:1px solid var(--rln);border-radius:8px;font-size:10.5px;color:var(--tx2);box-shadow:none}
+.r3qa button:hover{border-color:var(--rac);color:var(--tx);background:var(--rb3)}.r3qa svg{color:var(--tx)}.r3qa span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r3dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 10px;font-size:12px}.r3dl dt{color:var(--mu)}.r3dl dd{margin:0;color:var(--tx2)}
+#r3 .r3t{background:var(--rb1);border-top:1px solid #0a0a0c;height:46px}
+#r3 #r3f{color:var(--rac)}
+#r3 #r3dsb{display:flex;align-items:center;gap:5px}
+#r3dope{height:190px;display:flex;flex-direction:column;background:var(--rb0);border-top:1px solid #0a0a0c;min-height:0}
+#r3dope[hidden]{display:none}
+#r3dope .dh{display:flex;align-items:center;gap:10px;height:34px;padding:0 8px;background:var(--rb1);border-bottom:1px solid var(--rln);flex:none}
+#r3dope .dh .r3seg button{height:24px;font-size:11.5px;gap:5px}
+#r3dope .dhi{font-size:11px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#r3dope .sp{flex:1}
+#r3dope .dhl{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--tx2);flex:none}#r3dope .dhl select{height:24px;min-height:0;font-size:11.5px;width:150px}
+#r3dope .ib{width:26px;height:24px;min-height:0;padding:0;font-size:16px;line-height:1;flex:none}
+#r3ds{flex:1;width:100%;min-height:0;display:block;touch-action:none}
+#r3 #r3sb{background:#0f1012}
+#r3 #r3eb{top:58px;background:rgba(24,25,29,.95);border-color:var(--rln);border-radius:9px;max-width:calc(100% - 250px);flex-wrap:wrap;justify-content:center;white-space:normal;row-gap:4px}
+#r3 #r3eb>*{white-space:nowrap}
+#r3 #r3eb button.on,#r3 #r3eb button.pri{background:var(--rac);color:#1b1306;border-color:var(--rac)}
+#r3 #r3eb b{color:var(--rac)}
+#r3eb label{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--tx2);padding:0 4px;flex:none}#r3eb .r3sr input{width:84px;accent-color:var(--rac)}#r3eb .r3pr input{width:58px;height:24px;min-height:0}
+#r3 .r3pop button:hover:not(:disabled){background:var(--rac)!important;color:#1b1306!important}#r3 .r3pop button:hover kbd{color:#1b1306}
+#r3 .r3menu button:hover{background:var(--rac);color:#1b1306}
+#r3[data-ws=sculpt] #r3c{cursor:crosshair}
+@media (max-width:1380px){#r3 .r3ws button{padding:0 9px}}
+@media (max-width:1560px){#r3 #r3dsb span{display:none}#r3 #r3pre{width:128px!important}#r3 .r3t{gap:6px}}
+@media (max-width:1180px){#r3 .r3mbar{display:none}}
+@media (max-width:900px){#r3 .r3ws{display:none}}`;
+const TR55={
+'Indeling':'Layout|Diseño|Disposition|Layout|Layout|Компоновка|布局|レイアウト|लेआउट|التخطيط',
+'Modelleren':'Modeling|Modelado|Modélisation|Modellieren|Modelação|Моделирование|建模|モデリング|मॉडलिंग|النمذجة',
+'Boetseren':'Sculpting|Esculpido|Sculpture|Sculpting|Escultura|Скульптинг|雕刻|スカルプト|स्कल्प्टिंग|النحت',
+'Inzetten':'Inset|Insertar|Incruster|Einsetzen|Inserir|Вставка|内插|インセット|इनसेट|إدراج داخلي',
+'Afschuinen':'Bevel|Biselar|Biseauter|Abschrägen|Chanfrar|Фаска|倒角|ベベル|बेवल|شطف',
+'Gladmaken':'Smooth|Suavizar|Lisser|Glätten|Suavizar|Сгладить|平滑|スムーズ|चिकना करें|تنعيم',
+'Vullen':'Fill|Rellenar|Remplir|Füllen|Preencher|Заполнить|填充|フィル|भरें|ملء',
+'Gekoppeld':'Linked|Conectado|Lié|Verbunden|Ligado|Связанное|相连|リンク|जुड़ा हुआ|المتصل',
+'Groter':'Grow|Ampliar|Agrandir|Vergrößern|Aumentar|Расширить|扩大|拡大|बढ़ाएँ|توسيع',
+'Kleiner':'Shrink|Reducir|Réduire|Verkleinern|Reduzir|Сузить|缩小|縮小|घटाएँ|تقليص',
+'Omkeren':'Invert|Invertir|Inverser|Umkehren|Inverter|Инвертировать|反选|反転|उलटें|عكس',
+'Proportioneel':'Proportional|Proporcional|Proportionnel|Proportional|Proporcional|Пропорционально|衰减编辑|プロポーショナル|आनुपातिक|تناسبي',
+'Kracht':'Strength|Fuerza|Force|Stärke|Força|Сила|强度|強さ|शक्ति|القوة',
+'Ophogen':'Build up|Añadir|Ajouter|Aufbauen|Acrescentar|Наращивать|堆积|盛り上げ|उभारें|بناء',
+'Gladstrijken':'Smooth|Suavizar|Lisser|Glätten|Suavizar|Сгладить|平滑|スムーズ|चिकना|تنعيم',
+'Platmaken':'Flatten|Aplanar|Aplatir|Abflachen|Achatar|Выровнять|压平|平らに|समतल|تسطيح',
+'Pakken':'Grab|Agarrar|Saisir|Greifen|Agarrar|Захват|抓取|つかむ|पकड़ें|إمساك',
+'Opblazen':'Inflate|Inflar|Gonfler|Aufblasen|Inflar|Раздуть|膨胀|膨らませる|फुलाएँ|نفخ',
+'Spiegel X':'Mirror X|Simetría X|Miroir X|Spiegeln X|Espelhar X|Зеркало X|X 镜像|X ミラー|मिरर X|مرآة X',
+'Fijner maken':'Refine|Refinar|Affiner|Verfeinern|Refinar|Детализировать|细化|細分化|बारीक करें|تنقيح',
+'Sleutel-editor':'Key editor|Editor de claves|Éditeur de clés|Key-Editor|Editor de chaves|Редактор ключей|关键帧编辑器|キーエディター|की संपादक|محرر المفاتيح',
+'Sleutels':'Keys|Claves|Clés|Keys|Chaves|Ключи|关键帧|キー|कीज़|المفاتيح',
+'Curven':'Curves|Curvas|Courbes|Kurven|Curvas|Кривые|曲线|カーブ|वक्र|المنحنيات',
+'Kanalen':'Channels|Canales|Canaux|Kanäle|Canais|Каналы|通道|チャンネル|चैनल|القنوات',
+'Overgang':'Interpolation|Interpolación|Interpolation|Interpolation|Interpolação|Интерполяция|插值|補間|इंटरपोलेशन|الاستيفاء',
+'Vloeiend':'Smooth|Suave|Fluide|Weich|Suave|Плавно|平滑|スムーズ|सहज|سلس',
+'Lineair':'Linear|Lineal|Linéaire|Linear|Linear|Линейно|线性|リニア|रैखिक|خطي',
+'Versnellen':'Ease in|Acelerar|Accélérer|Beschleunigen|Acelerar|Ускорение|缓入|イーズイン|तेज़ होना|تسارع',
+'Vertragen':'Ease out|Desacelerar|Ralentir|Abbremsen|Desacelerar|Замедление|缓出|イーズアウト|धीमा होना|تباطؤ',
+'Constant (stap)':'Constant (step)|Constante (paso)|Constant (palier)|Konstant (Stufe)|Constante (passo)|Постоянно (шаг)|常量（阶跃）|一定（ステップ）|स्थिर (स्टेप)|ثابت (خطوة)',
+'Terugveren':'Overshoot|Rebote|Dépassement|Zurückfedern|Recuo|Перелёт|回弹|オーバーシュート|ओवरशूट|تجاوز',
+'Elastisch':'Elastic|Elástico|Élastique|Elastisch|Elástico|Упругий|弹性|エラスティック|लोचदार|مرن',
+'Nabewerking':'Post-processing|Posprocesado|Post-traitement|Nachbearbeitung|Pós-processamento|Постобработка|后期处理|ポストプロセス|पोस्ट-प्रोसेसिंग|المعالجة اللاحقة',
+'Gloed (bloom)':'Glow (bloom)|Resplandor (bloom)|Lueur (bloom)|Leuchten (Bloom)|Brilho (bloom)|Свечение (bloom)|辉光（bloom）|グロー（ブルーム）|चमक (ब्लूम)|توهج (bloom)',
+'Drempel':'Threshold|Umbral|Seuil|Schwelle|Limiar|Порог|阈值|しきい値|सीमा|العتبة',
+'Vignet':'Vignette|Viñeta|Vignettage|Vignette|Vinheta|Виньетка|暗角|周辺減光|विनेट|تظليل الحواف',
+'Filmkorrel':'Film grain|Grano|Grain|Filmkorn|Grão|Зерно|胶片颗粒|フィルムグレイン|फ़िल्म ग्रेन|حبيبات الفيلم',
+'Snel toevoegen':'Quick add|Añadir rápido|Ajout rapide|Schnell hinzufügen|Adicionar rápido|Быстро добавить|快速添加|クイック追加|जल्दी जोड़ें|إضافة سريعة',
+'Samenvatting':'Summary|Resumen|Résumé|Übersicht|Resumo|Сводка|汇总|概要|सारांश|ملخص',
+'Importeren':'Import|Importar|Importer|Importieren|Importar|Импорт|导入|読み込み|आयात|استيراد',
+'glTF, GLB of STL importeren…':'Import glTF, GLB or STL…|Importar glTF, GLB o STL…|Importer glTF, GLB ou STL…|glTF, GLB oder STL importieren…|Importar glTF, GLB ou STL…|Импорт glTF, GLB или STL…|导入 glTF、GLB 或 STL…|glTF・GLB・STL を読み込む…|glTF, GLB या STL आयात करें…|استيراد glTF أو GLB أو STL…',
+'Objecten':'Objects|Objetos|Objets|Objekte|Objetos|Объекты|对象|オブジェクト|ऑब्जेक्ट|الكائنات',
+'object':'object|objeto|objet|Objekt|objeto|объект|对象|オブジェクト|ऑब्जेक्ट|كائن',
+'objecten':'objects|objetos|objets|Objekte|objetos|объектов|对象|オブジェクト|ऑब्जेक्ट|كائنات',
+'Lichten':'Lights|Luces|Lumières|Lichter|Luzes|Свет|灯光|ライト|लाइट्स|الأضواء',
+'Camera’s':'Cameras|Cámaras|Caméras|Kameras|Câmaras|Камеры|相机|カメラ|कैमरे|الكاميرات',
+'Driehoeken':'Triangles|Triángulos|Triangles|Dreiecke|Triângulos|Треугольники|三角形|三角形|त्रिकोण|المثلثات',
+'driehoeken':'triangles|triángulos|triangles|Dreiecke|triângulos|треугольников|三角形|三角形|त्रिकोण|مثلثات',
+'boetseren':'sculpt|esculpir|sculpter|modellieren|esculpir|лепить|雕刻|スカルプト|स्कल्प्ट करें|نحت',
+'omgekeerd':'inverted|invertido|inversé|umgekehrt|invertido|наоборот|反向|反転|उल्टा|معكوس',
+'gladstrijken':'smooth|suavizar|lisser|glätten|suavizar|сгладить|平滑|スムーズ|चिकना करें|تنعيم',
+'straal':'radius|radio|rayon|Radius|raio|радиус|半径|半径|त्रिज्या|نصف القطر',
+'penseel':'brush|pincel|pinceau|Pinsel|pincel|кисть|笔刷|ブラシ|ब्रश|فرشاة',
+'Werkruimte':'Workspace|Espacio de trabajo|Espace de travail|Arbeitsbereich|Área de trabalho|Рабочее пространство|工作区|ワークスペース|वर्कस्पेस|مساحة العمل',
+'Sleutel-editor (sleutels en curven)':'Key editor (keys and curves)|Editor de claves (claves y curvas)|Éditeur de clés (clés et courbes)|Key-Editor (Keys und Kurven)|Editor de chaves (chaves e curvas)|Редактор ключей (ключи и кривые)|关键帧编辑器（关键帧和曲线）|キーエディター（キーとカーブ）|की संपादक (कीज़ और वक्र)|محرر المفاتيح (المفاتيح والمنحنيات)',
+'Overgang op dit beeld':'Interpolation at this frame|Interpolación en este fotograma|Interpolation sur cette image|Interpolation in diesem Bild|Interpolação neste fotograma|Интерполяция на этом кадре|此帧的插值|このフレームの補間|इस फ़्रेम पर इंटरपोलेशन|الاستيفاء في هذا الإطار',
+'Naar huidig beeld verplaatsen':'Move to current frame|Mover al fotograma actual|Déplacer vers l’image actuelle|Zum aktuellen Bild verschieben|Mover para o fotograma atual|Переместить на текущий кадр|移到当前帧|現在のフレームへ移動|वर्तमान फ़्रेम पर ले जाएँ|نقل إلى الإطار الحالي',
+'Sleutels verwijderen':'Delete keys|Eliminar claves|Supprimer les clés|Keys löschen|Eliminar chaves|Удалить ключи|删除关键帧|キーを削除|कीज़ हटाएँ|حذف المفاتيح',
+'sleutel geselecteerd':'key selected|clave seleccionada|clé sélectionnée|Key ausgewählt|chave selecionada|ключ выбран|个关键帧已选中|個のキーを選択|की चुनी गई|مفتاح محدد',
+'sleutels geselecteerd':'keys selected|claves seleccionadas|clés sélectionnées|Keys ausgewählt|chaves selecionadas|ключей выбрано|个关键帧已选中|個のキーを選択|कीज़ चुनी गईं|مفاتيح محددة',
+'Wordt toegepast op renders en animaties, niet in het beeld.':'Applied to renders and animations, not in the viewport.|Se aplica a renders y animaciones, no en la vista.|Appliqué aux rendus et animations, pas dans la vue.|Wird auf Renderings und Animationen angewendet, nicht in der Ansicht.|Aplicado a renders e animações, não na vista.|Применяется к рендерам и анимациям, не в окне просмотра.|应用于渲染和动画，不在视图中显示。|レンダーとアニメーションに適用され、ビューには表示されません。|रेंडर और एनीमेशन पर लागू होता है, व्यूपोर्ट में नहीं।|يُطبَّق على الصور المعروضة والرسوم المتحركة، وليس في العرض.',
+'Klik op een object in het beeld of in de lijst om het te bewerken. Shift+A voegt toe waar de muis staat.':'Click an object in the viewport or in the list to edit it. Shift+A adds where the mouse is.|Haz clic en un objeto de la vista o de la lista para editarlo. Mayús+A añade donde está el ratón.|Cliquez sur un objet dans la vue ou la liste pour le modifier. Maj+A ajoute à l’emplacement de la souris.|Klicke auf ein Objekt in der Ansicht oder Liste, um es zu bearbeiten. Umschalt+A fügt an der Mausposition hinzu.|Clique num objeto na vista ou na lista para o editar. Shift+A adiciona onde está o rato.|Щёлкните объект в окне или в списке, чтобы изменить его. Shift+A добавляет под курсором.|点击视图或列表中的对象进行编辑。Shift+A 在鼠标位置添加。|ビューまたはリストのオブジェクトをクリックして編集します。Shift+A でマウス位置に追加します。|संपादित करने के लिए व्यूपोर्ट या सूची में किसी ऑब्जेक्ट पर क्लिक करें। Shift+A माउस की जगह पर जोड़ता है।|انقر على كائن في العرض أو في القائمة لتحريره. Shift+A يضيف عند موضع الفأرة.',
+'Klik op een sleutel om te selecteren, sleep om te verplaatsen. Rechtsklik voor de overgang.':'Click a key to select it, drag to move it. Right-click for interpolation.|Haz clic en una clave para seleccionarla y arrástrala para moverla. Clic derecho para la interpolación.|Cliquez sur une clé pour la sélectionner, faites-la glisser pour la déplacer. Clic droit pour l’interpolation.|Key anklicken zum Auswählen, ziehen zum Verschieben. Rechtsklick für die Interpolation.|Clique numa chave para a selecionar e arraste para a mover. Clique direito para a interpolação.|Щёлкните ключ, чтобы выбрать, перетащите, чтобы переместить. Правый щелчок — интерполяция.|点击关键帧以选择，拖动以移动。右键设置插值。|キーをクリックして選択、ドラッグで移動。右クリックで補間。|चुनने के लिए की पर क्लिक करें, ले जाने के लिए खींचें। इंटरपोलेशन के लिए राइट-क्लिक करें।|انقر على مفتاح لتحديده واسحبه لنقله. انقر بزر الفأرة الأيمن للاستيفاء.',
+'Nog geen sleutels. Selecteer een object en druk op K om een sleutel te zetten.':'No keys yet. Select an object and press K to set a key.|Aún no hay claves. Selecciona un objeto y pulsa K para crear una clave.|Aucune clé pour l’instant. Sélectionnez un objet et appuyez sur K pour poser une clé.|Noch keine Keys. Wähle ein Objekt und drücke K, um einen Key zu setzen.|Ainda sem chaves. Selecione um objeto e prima K para definir uma chave.|Ключей пока нет. Выберите объект и нажмите K, чтобы поставить ключ.|还没有关键帧。选择一个对象并按 K 设置关键帧。|キーはまだありません。オブジェクトを選んで K でキーを設定します。|अभी कोई की नहीं है। कोई ऑब्जेक्ट चुनें और की सेट करने के लिए K दबाएँ।|لا توجد مفاتيح بعد. حدّد كائنًا واضغط K لتعيين مفتاح.',
+'Selecteer een geanimeerd object om de curven te zien.':'Select an animated object to see its curves.|Selecciona un objeto animado para ver sus curvas.|Sélectionnez un objet animé pour voir ses courbes.|Wähle ein animiertes Objekt, um seine Kurven zu sehen.|Selecione um objeto animado para ver as curvas.|Выберите анимированный объект, чтобы увидеть кривые.|选择一个动画对象以查看其曲线。|アニメーションするオブジェクトを選ぶとカーブが表示されます。|वक्र देखने के लिए कोई एनिमेटेड ऑब्जेक्ट चुनें।|حدّد كائنًا متحركًا لرؤية منحنياته.',
+'Vorm fijner gemaakt om te boetseren':'Shape refined for sculpting|Forma refinada para esculpir|Forme affinée pour la sculpture|Form zum Sculpten verfeinert|Forma refinada para esculpir|Форма детализирована для скульптинга|已细化形状以便雕刻|スカルプト用に細分化しました|स्कल्प्टिंग के लिए आकार बारीक किया गया|تم تنقيح الشكل للنحت',
+'Fijner gemaakt':'Refined|Refinado|Affiné|Verfeinert|Refinado|Детализировано|已细化|細分化しました|बारीक किया गया|تم التنقيح'};
+
+/* ===================== Ruimte 3 (5.5): werkruimtes, boetseren, sleutel-editor ===================== */
+const ACC3='#e8a33d';
+function EASE3(e,t){switch(e){case'lin':return t;case'const':return 0;case'in':return t*t*t;case'out':{const u=1-t;return 1-u*u*u}
+ case'back':{const s=1.70158,u=t-1;return 1+(s+1)*u*u*u+s*u*u}
+ case'bounce':{const n=7.5625,d=2.75;if(t<1/d)return n*t*t;if(t<2/d){t-=1.5/d;return n*t*t+.75}if(t<2.5/d){t-=2.25/d;return n*t*t+.9375}t-=2.625/d;return n*t*t+.984375}
+ case'elastic':return t<=0?0:t>=1?1:Math.pow(2,-10*t)*Math.sin((t*10-.75)*2*Math.PI/3)+1;
+ default:return t*t*(3-2*t)}}
+const EASES3=[['ease','Vloeiend'],['lin','Lineair'],['in','Versnellen'],['out','Vertragen'],['const','Constant (stap)'],['back','Terugveren'],['bounce','Stuiteren'],['elastic','Elastisch']];
+const WS3=[['layout','Indeling'],['model','Modelleren'],['sculpt','Boetseren'],['anim','Animatie'],['render','Renderen']];
+const QA3=[['box','Kubus','mesh'],['sphere','Bol','sphere'],['cyl','Cilinder','cyl'],['plane','Vlak','plane'],['L:point','Licht','light'],['C','Camera','camera'],['T','3D-tekst','text3'],['G','Importeren','imp']];
+
+/* ---------- proportional editing ---------- */
+function editPropW(vs){const E=R3.edit,P=E.m.p,n=P.length/3,S=new Set(vs),R=Math.max(1e-4,R3.propR),out=[],sel=vs.map(v=>[P[v*3],P[v*3+1],P[v*3+2]]),many=sel.length*n>3e7,c=many?editCentroid():null;
+ for(let v=0;v<n;v++){if(S.has(v))continue;const x=P[v*3],y=P[v*3+1],z=P[v*3+2];let d;if(many)d=Math.hypot(x-c[0],y-c[1],z-c[2]);else{d=1e30;for(const s of sel){const q=(x-s[0])**2+(y-s[1])**2+(z-s[2])**2;if(q<d)d=q}d=Math.sqrt(d)}
+  if(d<R){const u=1-d/R;out.push({v,w:u*u*(3-2*u),p:[x,y,z]})}}return out}
+
+/* ---------- extra edit-mode operations ---------- */
+function selFaces3(){const E=R3.edit,I=E.m.i;if(E.mode==='f')return[...E.sel];const fs=[];for(let t=0;t<I.length;t+=3)if(E.sel.has(I[t])&&E.sel.has(I[t+1])&&E.sel.has(I[t+2]))fs.push(t/3);return fs}
+function vAdj3(){const E=R3.edit,I=E.m.i,n=E.m.p.length/3,A=Array.from({length:n},()=>new Set());for(let t=0;t<I.length;t+=3){const a=I[t],b=I[t+1],c=I[t+2];A[a].add(b);A[a].add(c);A[b].add(a);A[b].add(c);A[c].add(a);A[c].add(b)}return A}
+function regionNormal3(fs){const E=R3.edit,P=E.m.p,I=E.m.i;let n=[0,0,0];for(const f of fs){const a=I[f*3]*3,b=I[f*3+1]*3,c=I[f*3+2]*3;n=v3a(n,v3c([P[b]-P[a],P[b+1]-P[a+1],P[b+2]-P[a+2]],[P[c]-P[a],P[c+1]-P[a+1],P[c+2]-P[a+2]]))}n=v3n(n);return v3l(n)?n:[0,1,0]}
+function editInset(fs,amt,lift){const E=R3.edit,P=E.m.p,I=E.m.i,fset=new Set(fs),cnt=new Map(),dir=new Map(),cen=new Map();
+ for(const f of fs){const a=I[f*3],b=I[f*3+1],c=I[f*3+2],m=[0,1,2].map(d=>(P[a*3+d]+P[b*3+d]+P[c*3+d])/3);
+  for(let e=0;e<3;e++){const x=I[f*3+e],y=I[f*3+(e+1)%3],key=x<y?x+'_'+y:y+'_'+x;cnt.set(key,(cnt.get(key)||0)+1);dir.set(key,[x,y]);const cc=cen.get(x)||{s:[0,0,0],n:0};cc.s=v3a(cc.s,m);cc.n++;cen.set(x,cc)}}
+ const nrm=regionNormal3(fs),bb=bbOf(P),L=Math.hypot(bb[3]-bb[0],bb[4]-bb[1],bb[5]-bb[2]),mp=new Map();
+ const dup=v=>{let w=mp.get(v);if(w==null){const cc=cen.get(v),c=v3k(cc.s,1/cc.n);w=P.length/3;P.push(P[v*3]+(c[0]-P[v*3])*amt+nrm[0]*lift*L,P[v*3+1]+(c[1]-P[v*3+1])*amt+nrm[1]*lift*L,P[v*3+2]+(c[2]-P[v*3+2])*amt+nrm[2]*lift*L);mp.set(v,w)}return w};
+ for(const f of fs)for(let e=0;e<3;e++)I[f*3+e]=dup(I[f*3+e]);
+ for(const[key,c]of cnt)if(c===1){const[a,b]=dir.get(key),na=mp.get(a),nb=mp.get(b);I.push(a,b,nb,a,nb,na)}
+ E.mode='f';E.sel=fset}
+function setSel3(vs){const E=R3.edit,I=E.m.i;if(E.mode==='v')E.sel=vs;else{const s=new Set();for(let t=0;t<I.length;t+=3)if(vs.has(I[t])&&vs.has(I[t+1])&&vs.has(I[t+2]))s.add(t/3);E.sel=s}R3.need=true;editBar()}
+const EOX={
+ inset(){const fs=selFaces3();if(!fs.length)return toast('Selecteer vlakken om in te zetten');editPush();editInset(fs,.3,0);editCompact();editChanged()},
+ bevel(){const fs=selFaces3();if(!fs.length)return toast('Selecteer vlakken om afgeschuind te extruderen');editPush();editInset(fs,.22,.06);editCompact();editChanged()},
+ smooth(){const E=R3.edit,vs=[...editVerts()];if(!vs.length)return toast('Selecteer eerst punten of vlakken');editPush();const A=vAdj3(),P=E.m.p;
+  for(let it=0;it<2;it++){const nw=vs.map(v=>{const nb=[...A[v]];if(!nb.length)return null;const s=[0,0,0];for(const u of nb)for(let d=0;d<3;d++)s[d]+=P[u*3+d];return s.map(x=>x/nb.length)});vs.forEach((v,j)=>{const q=nw[j];if(q)for(let d=0;d<3;d++)P[v*3+d]+=(q[d]-P[v*3+d])*.5})}editChanged()},
+ fill(){const E=R3.edit,P=E.m.p,I=E.m.i,vs=editVerts();if(vs.size<3)return toast('Selecteer minstens drie punten rond een opening');const cnt=new Map(),dir=new Map();
+  for(let t=0;t<I.length;t+=3)for(let e=0;e<3;e++){const a=I[t+e],b=I[t+(e+1)%3],key=a<b?a+'_'+b:b+'_'+a;cnt.set(key,(cnt.get(key)||0)+1);dir.set(key,[a,b])}
+  const bd=[];for(const[key,c]of cnt)if(c===1){const[a,b]=dir.get(key);if(vs.has(a)&&vs.has(b))bd.push([a,b])}
+  if(!bd.length&&vs.size!==3)return toast('Geen open rand gevonden tussen de geselecteerde punten');editPush();
+  if(!bd.length){const[a,b,c]=[...vs];I.push(a,b,c)}else{const us=new Set(bd.flat()),c=[0,0,0];for(const v of us)for(let d=0;d<3;d++)c[d]+=P[v*3+d]/us.size;const ci=P.length/3;P.push(c[0],c[1],c[2]);for(const[a,b]of bd)I.push(b,a,ci)}
+  editChanged();toast('Opening gevuld')},
+ linked(){const E=R3.edit;if(!E.sel.size)return toast('Selecteer eerst een punt of vlak');const A=vAdj3(),seen=new Set(editVerts()),st=[...seen];while(st.length){const v=st.pop();for(const u of A[v])if(!seen.has(u)){seen.add(u);st.push(u)}}setSel3(seen)},
+ grow(){const E=R3.edit;if(!E.sel.size)return;const A=vAdj3(),s=new Set(editVerts());for(const v of[...s])for(const u of A[v])s.add(u);setSel3(s)},
+ shrink(){const E=R3.edit;if(!E.sel.size)return;const A=vAdj3(),vs=editVerts(),s=new Set();for(const v of vs)if([...A[v]].every(u=>vs.has(u)))s.add(v);setSel3(s)},
+ inv(){const E=R3.edit,n=E.mode==='v'?E.m.p.length/3:E.m.i.length/3,s=new Set();for(let x=0;x<n;x++)if(!E.sel.has(x))s.add(x);E.sel=s;R3.need=true;editBar()},
+ prop(){R3.prop=!R3.prop;if(R3.prop&&!R3.propSet){const b=bbOf(R3.edit.m.p);R3.propR=+(Math.hypot(b[3]-b[0],b[4]-b[1],b[5]-b[2])*.25).toFixed(2)||1}toast(R3.prop?'Proportioneel bewerken aan: punten rondom bewegen mee':'Proportioneel bewerken uit');editBar()}};
+
+/* ---------- sculpting ---------- */
+function sculptHit(qx,qy){const E=R3.edit,o=editObj();if(!E||!o)return null;const M=objM(o),P=E.m.p,I=E.m.i,r=ray3(qx,qy),Mi=M4.inv(M),ro=M4.tp(Mi,r.o),rd=v3n(v3s(M4.tp(Mi,v3a(r.o,r.d)),ro));let bt=1e30,bf=-1;
+ for(let t=0;t<I.length;t+=3){const ia=I[t]*3,ib=I[t+1]*3,ic=I[t+2]*3,e1=[P[ib]-P[ia],P[ib+1]-P[ia+1],P[ib+2]-P[ia+2]],e2=[P[ic]-P[ia],P[ic+1]-P[ia+1],P[ic+2]-P[ia+2]],p=v3c(rd,e2),det=v3d(e1,p);if(Math.abs(det)<1e-12)continue;
+  const iv=1/det,s=[ro[0]-P[ia],ro[1]-P[ia+1],ro[2]-P[ia+2]],u=v3d(s,p)*iv;if(u<0||u>1)continue;const q=v3c(s,e1),v=v3d(rd,q)*iv;if(v<0||u+v>1)continue;const d=v3d(e2,q)*iv;if(d>1e-6&&d<bt){bt=d;bf=t/3}}
+ if(bf<0)return null;return{p:v3a(ro,v3k(rd,bt)),M,Mi}}
+function sculptNormals(){const E=R3.edit,P=E.m.p,I=E.m.i,N=new Float32Array(P.length);for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3,n=v3c([P[b]-P[a],P[b+1]-P[a+1],P[b+2]-P[a+2]],[P[c]-P[a],P[c+1]-P[a+1],P[c+2]-P[a+2]]);for(const k of[a,b,c]){N[k]+=n[0];N[k+1]+=n[1];N[k+2]+=n[2]}}
+ for(let k=0;k<N.length;k+=3){const l=Math.hypot(N[k],N[k+1],N[k+2])||1;N[k]/=l;N[k+1]/=l;N[k+2]/=l}return N}
+function sculptScale(){const o=editObj();return o&&o.scl?Math.max(1e-4,(Math.abs(o.scl[0])+Math.abs(o.scl[1])+Math.abs(o.scl[2]))/3):1}
+function sculptDab(D,h,mode,inv){const E=R3.edit,P=E.m.p,R=R3.sculpt.r/sculptScale(),st=R3.sculpt.s,N=D.N,n=P.length/3,cs=[h];if(R3.sculpt.sym&&Math.abs(h[0])>R*.05)cs.push([-h[0],h[1],h[2]]);
+ for(const c of cs){const hit=[];for(let v=0;v<n;v++){const dx=P[v*3]-c[0],dy=P[v*3+1]-c[1],dz=P[v*3+2]-c[2],q=dx*dx+dy*dy+dz*dz;if(q<R*R){const u=1-Math.sqrt(q)/R;hit.push([v,u*u*(3-2*u)])}}if(!hit.length)continue;
+  if(mode==='draw'){let an=[0,0,0];for(const[v,w]of hit){an[0]+=N[v*3]*w;an[1]+=N[v*3+1]*w;an[2]+=N[v*3+2]*w}an=v3n(an);const k=.07*R*st*(inv?-1:1);for(const[v,w]of hit)for(let d=0;d<3;d++)P[v*3+d]+=an[d]*k*w}
+  else if(mode==='inf'){const k=.05*R*st*(inv?-1:1);for(const[v,w]of hit)for(let d=0;d<3;d++)P[v*3+d]+=N[v*3+d]*k*w}
+  else if(mode==='smooth'){const A=D.A||(D.A=vAdj3()),nw=hit.map(([v])=>{const s=[0,0,0];let m=0;for(const u of A[v]){s[0]+=P[u*3];s[1]+=P[u*3+1];s[2]+=P[u*3+2];m++}return m?s.map(x=>x/m):null});hit.forEach(([v,w],j)=>{const q=nw[j];if(q)for(let d=0;d<3;d++)P[v*3+d]+=(q[d]-P[v*3+d])*w*Math.min(1,st*.8)})}
+  else if(mode==='flat'){let an=[0,0,0],cc=[0,0,0],ws=0;for(const[v,w]of hit){for(let d=0;d<3;d++){an[d]+=N[v*3+d]*w;cc[d]+=P[v*3+d]*w}ws+=w}an=v3n(an);cc=v3k(cc,1/ws);for(const[v,w]of hit){const dd=(P[v*3]-cc[0])*an[0]+(P[v*3+1]-cc[1])*an[1]+(P[v*3+2]-cc[2])*an[2];for(let d=0;d<3;d++)P[v*3+d]-=an[d]*dd*w*st*.5}}}
+ E.ver++;E.dirty=true;R3.need=true}
+function sculptPointer(cv){let D=null;
+ cv.addEventListener('pointerdown',e=>{if(!R3.edit||!R3.sculpt||e.button!==0||e.altKey)return;e.stopImmediatePropagation();try{cv.setPointerCapture(e.pointerId)}catch(_){}$('#r3menu').hidden=true;const[qx,qy]=_sPt3(e),h=sculptHit(qx,qy);
+  if(!h){D={m:'orbit',x:e.clientX,y:e.clientY,yaw:R3.view.yaw,pitch:R3.view.pitch};return}
+  editPush();const mode=e.shiftKey?'smooth':R3.sculpt.b,inv=e.ctrlKey||e.metaKey;D={m:'brush',mode,inv,N:sculptNormals(),last:h.p};
+  if(mode==='grab'){const P=R3.edit.m.p,R=R3.sculpt.r/sculptScale(),sets=[],cs=[[h.p,1]];if(R3.sculpt.sym&&Math.abs(h.p[0])>R*.05)cs.push([[-h.p[0],h.p[1],h.p[2]],-1]);
+   for(const[c,sx]of cs){const L=[];for(let v=0;v<P.length/3;v++){const q=(P[v*3]-c[0])**2+(P[v*3+1]-c[1])**2+(P[v*3+2]-c[2])**2;if(q<R*R){const u=1-Math.sqrt(q)/R;L.push([v,u*u*(3-2*u),P[v*3],P[v*3+1],P[v*3+2]])}}sets.push([L,sx])}
+   const hw=M4.tp(h.M,h.p);Object.assign(D,{sets,hw,n:v3n(v3s(R3.eye,hw)),Mi:h.Mi})}
+  else sculptDab(D,h.p,mode,inv)},{capture:true});
+ cv.addEventListener('pointermove',e=>{if(!R3.edit||!R3.sculpt)return;const[qx,qy]=_sPt3(e);
+  if(!D){const h=sculptHit(qx,qy);R3.sbr=h?{p:h.p}:null;R3.need=true;return}e.stopImmediatePropagation();
+  if(D.m==='orbit'){R3.camView=false;R3.tw=null;R3.view.yaw=D.yaw-(e.clientX-D.x)*.4;R3.view.pitch=clamp(D.pitch+(e.clientY-D.y)*.35,-89.9,89.9);R3.need=true;return}
+  if(D.mode==='grab'){const ray=ray3(qx,qy),t=v3d(v3s(D.hw,ray.o),D.n)/(v3d(ray.d,D.n)||1e-6),dw=v3s(v3a(ray.o,v3k(ray.d,t)),D.hw),dl=v3s(M4.tp(D.Mi,dw),M4.tp(D.Mi,[0,0,0])),P=R3.edit.m.p;
+   for(const[L,sx]of D.sets)for(const[v,w,x,y,z]of L){P[v*3]=x+dl[0]*sx*w;P[v*3+1]=y+dl[1]*w;P[v*3+2]=z+dl[2]*w}R3.edit.ver++;R3.edit.dirty=true;R3.sbr=null;R3.need=true;return}
+  const h=sculptHit(qx,qy);if(!h)return;R3.sbr={p:h.p};if(v3l(v3s(h.p,D.last))<R3.sculpt.r/sculptScale()*.15)return;D.last=h.p;sculptDab(D,h.p,D.mode,D.inv)},{capture:true});
+ const up=e=>{if(!D)return;e.stopImmediatePropagation();const m=D.m;D=null;if(m==='orbit')r3ui();else editBar()};cv.addEventListener('pointerup',up,{capture:true});cv.addEventListener('pointercancel',up,{capture:true});
+ cv.addEventListener('pointerleave',()=>{if(R3.sbr){R3.sbr=null;R3.need=true}})}
+function sculptSubAll(){const E=R3.edit,n=E.m.i.length/3;E.mode='f';E.sel=new Set();for(let x=0;x<n;x++)E.sel.add(x);editOp('sub');E.mode='v';E.sel=new Set();return E.m.i.length/3}
+function sculptFine(){const E=R3.edit,n=E.m.i.length/3;if(n*4>60000){toast('Fijner kan niet: dan wordt het meer dan 60.000 driehoeken');return}const m=sculptSubAll();R3.need=true;editBar();toast(tr('Fijner gemaakt')+': '+m.toLocaleString('nl-NL')+' '+tr('driehoeken'))}
+function sculptPrep(){const E=R3.edit;let n=E.m.i.length/3,did=false;while(n<6000&&n*4<=60000){const m=sculptSubAll();did=true;if(m<=n)break;n=m}E.mode='v';E.sel=new Set();
+ if(!R3.scPref){const b=bbOf(E.m.p);R3.sculpt.r=clamp(+(Math.hypot(b[3]-b[0],b[4]-b[1],b[5]-b[2])*.12*sculptScale()).toFixed(2),.03,3)}
+ if(did)toast(tr('Vorm fijner gemaakt om te boetseren')+': '+n.toLocaleString('nl-NL')+' '+tr('driehoeken'));R3.need=true}
+function sculptBarHTML(){const s=R3.sculpt,tris=R3.edit.m.i.length/3,B=[['draw','Ophogen','1'],['smooth','Gladstrijken','2'],['flat','Platmaken','3'],['grab','Pakken','4'],['inf','Opblazen','5']];
+ return `<b>Boetseren</b>${B.map(([k,n,c])=>`<button data-sb="${k}" class="${s.b===k?'on':''}" title="${n} (${c})">${n}</button>`).join('')}<i></i><label class="r3sr">Straal <input type="range" min="0.02" max="3" step="0.01" data-sr="r" value="${s.r}"></label><label class="r3sr">Kracht <input type="range" min="0.05" max="1" step="0.01" data-sr="s" value="${s.s}"></label><button data-sb="sym" class="${s.sym?'on':''}" title="Gespiegeld boetseren over de X-as (X)">Spiegel X</button><button data-sb="fine" title="Alle vlakken onderverdelen voor meer detail">Fijner maken</button><i></i><button data-eo="undo" title="Ongedaan maken (Ctrl+Z)">↶</button><button data-eo="done" class="pri" title="Klaar (Tab)">Klaar</button><span>${tris.toLocaleString('nl-NL')} driehoeken</span>`}
+
+/* ---------- workspaces ---------- */
+function setWs3(k){const o=selObj();
+ if(k==='model'||k==='sculpt'){if(!R3.edit){if(!o||o.type!=='mesh'){toast(k==='sculpt'?'Selecteer eerst een object om te boetseren':'Selecteer eerst een object om te modelleren');r3wsUI();return}editEnter();if(!R3.edit){r3wsUI();return}}
+  R3.ws=k;R3.dope=false;if(k==='sculpt'){if(!R3.sculpt){R3.sculpt=Object.assign({b:'draw',r:.35,s:.5,sym:false},R3.scPref||{});sculptPrep()}}else{if(R3.sculpt)R3.scPref={...R3.sculpt};R3.sculpt=null;R3.sbr=null}editBar()}
+ else{if(R3.edit)editExit();R3.ws=k;R3.dope=k==='anim';if(k==='render')R3.ptab='render'}
+ r3ui();dopeShow();r3status()}
+function r3wsUI(){const d=$('#r3');if(!d||!d.dataset.v55)return;const cur=R3.sculpt?'sculpt':R3.edit?'model':(R3.ws==='anim'||R3.ws==='render')?R3.ws:'layout';d.dataset.ws=cur;d.querySelectorAll('[data-ws]').forEach(b=>b.classList.toggle('on',b.dataset.ws===cur))}
+
+/* ---------- properties: overview when nothing is selected, render post section ---------- */
+function emptyHTML3(){const sc=SC(),cnt=t=>sc.objs.filter(o=>o.type===t).length,an=sc.anim,r=sc.render,ak=Object.values(an.keys).filter(K=>Object.values(K).some(a=>a&&a.length)).length,bg={grad:'Verloop',solid:'Effen',transparent:'Transparant'}[sc.world.bg]||'';
+ return `<div class="r3sum"><div><b>${cnt('mesh')}</b><span>Objecten</span></div><div><b>${cnt('light')}</b><span>Lichten</span></div><div><b>${cnt('camera')}</b><span>Camera’s</span></div><div><b id="r3sumT">${(R3.lastTris||0).toLocaleString('nl-NL')}</b><span>Driehoeken</span></div></div>
+ <h4>Snel toevoegen</h4><div class="r3qa">${QA3.map(([k,n,ic])=>`<button data-qa="${k}" title="${n}">${sv3(ic,18)}<span>${n}</span></button>`).join('')}</div>
+ <h4>Scène</h4><dl class="r3dl"><dt>Animatie</dt><dd class="no-i18n">${an.len} · ${an.fps} bps · ${ak} ${tr(ak===1?'object':'objecten')}</dd><dt>Render</dt><dd class="no-i18n">${r.w} × ${r.h} px · ${tr((r.eng||'rt')==='rt'?'Raytracing':'Snel')}</dd><dt>Achtergrond</dt><dd>${bg}</dd></dl>
+ <p class="mut">Klik op een object in het beeld of in de lijst om het te bewerken. Shift+A voegt toe waar de muis staat.</p>`}
+function postHTML3(r){return `<h4>Nabewerking</h4>${rng3('Gloed (bloom)','r.bloom',r.bloom||0,0,2,.01)}${rng3('Drempel','r.bth',r.bth??.7,0,.95,.01)}${rng3('Vignet','r.vig',r.vig||0,0,1,.01)}${rng3('Filmkorrel','r.grain',r.grain||0,0,1,.01)}<p class="mut">Wordt toegepast op renders en animaties, niet in het beeld.</p>`}
+function post3(c){const r=SC().render,bl=+r.bloom||0,vg=+r.vig||0,gr=+r.grain||0;if(!c||(!bl&&!vg&&!gr))return c;const w=c.width,h=c.height,o=document.createElement('canvas');o.width=w;o.height=h;const x=o.getContext('2d');x.drawImage(c,0,0);
+ if(bl>0){const s=Math.max(1,Math.round(Math.max(w,h)/512)),sw=Math.ceil(w/s),sh=Math.ceil(h/s),m=document.createElement('canvas');m.width=sw;m.height=sh;const mx=m.getContext('2d',{willReadFrequently:true});mx.drawImage(o,0,0,sw,sh);
+  const id=mx.getImageData(0,0,sw,sh),d=id.data,th=clamp(r.bth??.7,0,.95);for(let i=0;i<d.length;i+=4){const l=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255*(d[i+3]/255),k=Math.max(0,l-th)/(1-th);d[i]*=k;d[i+1]*=k;d[i+2]*=k}mx.putImageData(id,0,0);
+  x.save();x.globalCompositeOperation='lighter';for(const[f,a]of[[.006,.55],[.02,.45],[.06,.35]]){x.filter=`blur(${Math.max(1,Math.round(Math.max(w,h)*f))}px)`;x.globalAlpha=Math.min(1,a*bl);x.drawImage(m,0,0,w,h)}x.restore()}
+ if(gr>0){const n=document.createElement('canvas');n.width=n.height=256;const nx=n.getContext('2d'),id=nx.createImageData(256,256);for(let i=0;i<id.data.length;i+=4){const v=Math.random()*255;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=255}nx.putImageData(id,0,0);
+  x.save();x.globalCompositeOperation=r.trans?'source-atop':'soft-light';x.globalAlpha=clamp(gr,0,1)*(r.trans?.12:.55);x.fillStyle=x.createPattern(n,'repeat');x.fillRect(0,0,w,h);x.restore()}
+ if(vg>0){const g=x.createRadialGradient(w/2,h/2,Math.min(w,h)*.35,w/2,h/2,Math.hypot(w,h)/2);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${clamp(vg,0,1)*.85})`);x.save();x.globalCompositeOperation='source-atop';x.fillStyle=g;x.fillRect(0,0,w,h);x.restore()}
+ return o}
+
+/* ---------- key editor (dopesheet + curves) ---------- */
+function dopeRows(){const sc=SC(),rows=[];for(const o of sc.objs){const K=sc.anim.keys[o.id];if(!K)continue;const fs=new Set();for(const ch of Object.keys(K))for(const k of K[ch]||[])fs.add(k.f);if(fs.size)rows.push({o,K,fs:[...fs].sort((a,b)=>a-b)})}return rows}
+function dopeKeyEase(K,f){for(const ch of Object.keys(K)){const k=(K[ch]||[]).find(k=>k.f===f);if(k)return k.e||'ease'}return'ease'}
+function dopeDraw(){const ds=$('#r3dope'),c=$('#r3ds');if(!c||!ds||ds.hidden)return;const r=c.getBoundingClientRect(),dpr=devicePixelRatio||1;if(!r.width||!r.height)return;if(c.width!==Math.round(r.width*dpr)||c.height!==Math.round(r.height*dpr)){c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr)}
+ const x=c.getContext('2d'),an=SC().anim,W=r.width,H=r.height,LW=168,px=f=>LW+12+(W-LW-26)*f/Math.max(1,an.len);x.setTransform(dpr,0,0,dpr,0,0);R3.dsHit=[];R3.dsPx={LW,W,H,px,len:an.len,sc:(W-LW-26)/Math.max(1,an.len)};
+ x.fillStyle='#121316';x.fillRect(0,0,W,H);x.fillStyle='#17181c';x.fillRect(0,0,LW,H);x.fillStyle='#1a1b1f';x.fillRect(LW,0,W-LW,20);x.fillStyle='#2a2c33';x.fillRect(LW,0,1,H);x.fillRect(0,20,W,1);
+ const step=[1,2,5,10,15,30,60,120,300].find(s=>(W-LW-26)/an.len*s>=50)||600;x.font='10px system-ui,sans-serif';x.textAlign='center';for(let f=0;f<=an.len;f+=step){const X=px(f);x.fillStyle='rgba(220,224,235,.06)';x.fillRect(Math.round(X),21,1,H-21);x.fillStyle='rgba(220,224,235,.5)';x.fillText(String(f),X,14)}
+ x.textAlign='left';x.font='600 10.5px system-ui,sans-serif';x.fillStyle='rgba(220,224,235,.45)';x.fillText(tr(R3.dview==='curves'?'Kanalen':'Objecten').toUpperCase(),12,14);
+ if(R3.dview==='curves')curveDraw3(x,W,H,LW,px);else{const rows=dopeRows(),RH=22;let y=21;const all=new Set();rows.forEach(rw=>rw.fs.forEach(f=>all.add(f)));
+  dopeRow(x,tr('Samenvatting'),null,[...all],y,RH,W,LW,px,true,null);y+=RH;for(const rw of rows){if(y>H)break;dopeRow(x,rw.o.name,rw.o.id,rw.fs,y,RH,W,LW,px,false,rw.K);y+=RH}
+  if(!rows.length){x.font='12px system-ui,sans-serif';x.fillStyle='rgba(220,224,235,.45)';x.fillText(tr('Nog geen sleutels. Selecteer een object en druk op K om een sleutel te zetten.'),LW+16,y+24)}}
+ const X=px(an.frame);x.fillStyle=ACC3;x.fillRect(Math.round(X)-1,0,2,H);x.beginPath();x.moveTo(X-6,0);x.lineTo(X+6,0);x.lineTo(X,8);x.fill()}
+function dopeRow(x,name,id,fs,y,RH,W,LW,px,sum,K){const on=id&&id===R3.sel;if(on){x.fillStyle='rgba(232,163,61,.10)';x.fillRect(0,y,W,RH)}
+ x.font=(sum?'600 ':'')+'11.5px system-ui,sans-serif';x.fillStyle=sum?'#a8a59e':on?'#f2f0ec':'#c9c6bf';let nm=name;while(x.measureText(nm).width>LW-22&&nm.length>2)nm=nm.slice(0,-2)+'…';x.fillText(nm,12,y+15);x.fillStyle='rgba(255,255,255,.04)';x.fillRect(0,y+RH-1,W,1);
+ if(!sum)R3.dsHit.push({t:'row',id,y0:y,y1:y+RH});
+ for(const f of fs){const X=px(f),Y=y+RH/2,sel=!sum&&R3.dsel.has(id+'|'+f),e=K?dopeKeyEase(K,f):'ease',s=sum?4:5;x.fillStyle=sel?ACC3:sum?'rgba(220,224,235,.5)':'#d9d6cf';x.strokeStyle='rgba(0,0,0,.6)';x.lineWidth=1;x.beginPath();
+  if(e==='lin'||e==='const')x.rect(X-s+1,Y-s+1,2*s-2,2*s-2);else if(e==='ease'){x.moveTo(X,Y-s);x.lineTo(X+s,Y);x.lineTo(X,Y+s);x.lineTo(X-s,Y);x.closePath()}else x.arc(X,Y,s-.5,0,Math.PI*2);x.fill();x.stroke();
+  if(!sum)R3.dsHit.push({t:'key',id,f,x:X,y:Y})}}
+function curveDraw3(x,W,H,LW,px){const o=selObj(),sc=SC(),K=o&&sc.anim.keys[o.id];x.font='12px system-ui,sans-serif';
+ const chs=K?['pos','rot','scl','tgt'].filter(ch=>K[ch]&&K[ch].length):[];if(!chs.length){x.fillStyle='rgba(220,224,235,.45)';x.fillText(tr('Selecteer een geanimeerd object om de curven te zien.'),LW+16,46);return}
+ const NM={pos:'Positie',rot:'Draaiing',scl:'Schaal',tgt:'Kijkt naar'},COL=['#ff6b74','#86dc6c','#6a9fff'];if(!R3.cch||!chs.includes(R3.cch))R3.cch=chs[0];
+ let y=21;x.font='11.5px system-ui,sans-serif';for(const ch of chs){const on=ch===R3.cch;if(on){x.fillStyle='rgba(232,163,61,.12)';x.fillRect(0,y,LW,22)}x.fillStyle=on?'#f2f0ec':'#b7b4ae';x.fillText(tr(NM[ch]),12,y+15);R3.dsHit.push({t:'ch',ch,y0:y,y1:y+22});y+=22}
+ const ks=K[R3.cch],an=sc.anim,top=30,bot=H-12;let mn=1e30,mx=-1e30;const S=[],stp=Math.max(1,an.len/400);for(let f=0;f<=an.len+1e-9;f+=stp){const v=chanAt(ks,f);S.push([f,v]);for(const q of v){mn=Math.min(mn,q);mx=Math.max(mx,q)}}
+ if(R3.dsLock){mn=R3.dsLock[0];mx=R3.dsLock[1]}else{if(mx-mn<1e-6){mx+=1;mn-=1}const pad=(mx-mn)*.1;mn-=pad;mx+=pad}const py=v=>bot-(v-mn)/(mx-mn)*(bot-top);Object.assign(R3.dsPx,{mn,mx,top,bot});
+ x.font='10px system-ui,sans-serif';x.fillStyle='rgba(220,224,235,.4)';x.fillText(f3(mx),LW+6,top+4);x.fillText(f3(mn),LW+6,bot-2);if(mn<0&&mx>0){x.fillStyle='rgba(255,255,255,.1)';x.fillRect(LW,Math.round(py(0)),W-LW,1)}
+ const dim=ks[0].v.length;for(let d=0;d<dim;d++){x.strokeStyle=COL[d%3];x.lineWidth=1.6;x.globalAlpha=.9;x.beginPath();S.forEach(([f,v],i)=>{const X=px(f),Y=py(v[d]);i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke();x.globalAlpha=1;
+  ks.forEach((k,ki)=>{const X=px(k.f),Y=py(k.v[d]),sel=R3.dsel.has(o.id+'|'+k.f);x.fillStyle=sel?ACC3:'#f2f0ec';x.strokeStyle=COL[d%3];x.lineWidth=1.5;x.beginPath();x.arc(X,Y,4,0,Math.PI*2);x.fill();x.stroke();R3.dsHit.push({t:'cv',id:o.id,ch:R3.cch,ki,d,f:k.f,x:X,y:Y})})}
+ x.font='600 11px system-ui,sans-serif';let lx=12;for(let d=0;d<dim;d++){x.fillStyle=COL[d%3];x.fillText('XYZ'[d],lx,H-10);lx+=18}}
+function dopeKeysSel(){const sc=SC(),out=[];for(const s of R3.dsel){const i=s.lastIndexOf('|'),id=s.slice(0,i),f=+s.slice(i+1),K=sc.anim.keys[id];if(!K)continue;for(const ch of Object.keys(K))for(const k of K[ch]||[])if(k.f===f)out.push(k)}return out}
+function dopeEase(e){let ks=dopeKeysSel();if(!ks.length){const o=selObj(),K=o&&SC().anim.keys[o.id],f=Math.round(SC().anim.frame);if(K)for(const ch of Object.keys(K))for(const k of K[ch]||[])if(k.f===f)ks.push(k)}
+ if(!ks.length){toast('Selecteer eerst sleutels in de sleutel-editor');return}ks.forEach(k=>k.e=e);animApply();r3push();R3.need=true;dopeInfo();dopeDraw();toast(tr('Overgang')+': '+tr((EASES3.find(x=>x[0]===e)||['',''])[1]))}
+function dopeMoveKeys(df,toF){const sc=SC(),by={};for(const s of R3.dsel){const i=s.lastIndexOf('|');(by[s.slice(0,i)]||(by[s.slice(0,i)]=new Set())).add(+s.slice(i+1))}const ns=new Set();
+ for(const id in by){const K=sc.anim.keys[id];if(!K)continue;const mv=by[id];for(const ch of Object.keys(K)){const a=K[ch]||[],moved=a.filter(k=>mv.has(k.f)).map(k=>({...k,f:clamp(toF!=null?toF:k.f+df,0,sc.anim.len)})),nf=new Set(moved.map(k=>k.f)),keep=a.filter(k=>!mv.has(k.f)&&!nf.has(k.f)),m2=new Map();moved.forEach(k=>m2.set(k.f,k));K[ch]=[...keep,...m2.values()].sort((p,q)=>p.f-q.f)}
+  for(const f of mv)ns.add(id+'|'+clamp(toF!=null?toF:f+df,0,sc.anim.len))}R3.dsel=ns}
+function dopeDel(){const sc=SC();for(const s of R3.dsel){const i=s.lastIndexOf('|'),K=sc.anim.keys[s.slice(0,i)],f=+s.slice(i+1);if(!K)continue;for(const ch of Object.keys(K))if(K[ch])K[ch]=K[ch].filter(k=>k.f!==f)}R3.dsel.clear();animApply();r3push();r3ui();dopeInfo()}
+function dopeInfo(){const i=$('#r3dsi');if(!i)return;const ks=dopeKeysSel(),sel=$('#r3ease');if(ks.length&&sel)sel.value=ks[0].e||'ease';const n=R3.dsel.size;
+ i.textContent=n?n+' '+tr(n===1?'sleutel geselecteerd':'sleutels geselecteerd'):tr('Klik op een sleutel om te selecteren, sleep om te verplaatsen. Rechtsklik voor de overgang.')}
+function dopeShow(){const ds=$('#r3dope');if(!ds)return;const v=!!R3.dope;ds.hidden=!v;$('#r3dsb')?.classList.toggle('on',v);$$('#r3dope [data-dv]').forEach(b=>b.classList.toggle('on',b.dataset.dv===R3.dview));if(v){dopeInfo();dopeDraw();requestAnimationFrame(dopeDraw)}R3.need=true}
+function dopeInit(){const c=$('#r3ds');let D=null;const at=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+ const hitAt=(mx,my)=>{let best=null,bd=8;for(const h of R3.dsHit||[])if(h.t==='key'||h.t==='cv'){const d=Math.hypot(h.x-mx,h.y-my);if(d<bd){bd=d;best=h}}if(best)return best;return(R3.dsHit||[]).find(h=>(h.t==='row'||h.t==='ch')&&my>=h.y0&&my<h.y1&&mx<R3.dsPx.LW)||null};
+ const frameAt=mx=>{const P=R3.dsPx;return clamp(Math.round((mx-P.LW-12)/P.sc),0,P.len)};
+ c.addEventListener('pointerdown',e=>{if(e.button!==0||!R3.dsPx)return;const[mx,my]=at(e),h=hitAt(mx,my);try{c.setPointerCapture(e.pointerId)}catch(_){}
+  if(h&&h.t==='row'){R3.sel=h.id;r3ui();return}if(h&&h.t==='ch'){R3.cch=h.ch;dopeDraw();return}
+  if(h&&(h.t==='key'||h.t==='cv')){const kk=h.id+'|'+h.f;if(e.shiftKey){if(R3.dsel.has(kk))R3.dsel.delete(kk);else R3.dsel.add(kk)}else if(!R3.dsel.has(kk))R3.dsel=new Set([kk]);if(R3.sel!==h.id){R3.sel=h.id;r3ui()}
+   const sc=SC(),orig={};for(const s of R3.dsel){const id=s.slice(0,s.lastIndexOf('|'));orig[id]=JSON.parse(JSON.stringify(sc.anim.keys[id]||{}))}D={m:h.t,x0:mx,y0:my,orig,sel0:new Set(R3.dsel),h,moved:false,df:0};
+   if(h.t==='cv'){D.v0=sc.anim.keys[h.id][h.ch][h.ki].v[h.d];D.k=(R3.dsPx.mx-R3.dsPx.mn)/(R3.dsPx.bot-R3.dsPx.top);R3.dsLock=[R3.dsPx.mn,R3.dsPx.mx]}dopeInfo();dopeDraw();return}
+  if(mx>R3.dsPx.LW){if(!e.shiftKey)R3.dsel.clear();R3.playing=false;setFrame(frameAt(mx));D={m:'scrub'};dopeInfo();dopeDraw()}});
+ c.addEventListener('pointermove',e=>{const[mx,my]=at(e);if(!D){const h=R3.dsPx&&hitAt(mx,my);c.style.cursor=h&&h.t==='cv'?'ns-resize':h&&h.t==='key'?'ew-resize':h?'pointer':'default';return}
+  if(D.m==='scrub'){setFrame(frameAt(mx));return}const sc=SC();
+  if(D.m==='key'){if(!D.moved&&Math.abs(mx-D.x0)<3)return;D.moved=true;const df=Math.round((mx-D.x0)/R3.dsPx.sc);if(df===D.df)return;D.df=df;for(const id in D.orig)sc.anim.keys[id]=JSON.parse(JSON.stringify(D.orig[id]));R3.dsel=new Set(D.sel0);dopeMoveKeys(df);animApply();R3.need=true;dopeDraw();return}
+  if(D.m==='cv'){if(!D.moved&&Math.abs(my-D.y0)<3)return;D.moved=true;const h=D.h,k=sc.anim.keys[h.id][h.ch][h.ki];let v=D.v0+(D.y0-my)*D.k;if(e.shiftKey)v=Math.round(v*10)/10;k.v[h.d]=+v.toFixed(4);animApply();R3.need=true;dopeDraw()}});
+ const up=()=>{if(!D)return;const d=D;D=null;R3.dsLock=null;if((d.m==='key'||d.m==='cv')&&d.moved){r3push();r3ui()}dopeInfo();dopeDraw()};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+ c.addEventListener('contextmenu',e=>{e.preventDefault();if(!R3.dsPx)return;const[mx,my]=at(e),h=hitAt(mx,my);if(!h||(h.t!=='key'&&h.t!=='cv'))return;const kk=h.id+'|'+h.f;if(!R3.dsel.has(kk))R3.dsel=new Set([kk]);dopeInfo();dopeDraw();
+  const ks=dopeKeysSel(),cur=ks.length?ks[0].e||'ease':null;r3pop(e.clientX,e.clientY,['Overgang',...EASES3.map(([k,n])=>['ease:'+k,n,'',false,cur===k]),'-',['dk:here','Naar huidig beeld verplaatsen'],['dk:del','Sleutels verwijderen','Delete']],k=>{if(k.startsWith('ease:'))dopeEase(k.slice(5));else if(k==='dk:del')dopeDel();else if(k==='dk:here'){dopeMoveKeys(0,Math.round(SC().anim.frame));animApply();r3push();r3ui();dopeInfo()}})});
+ c.addEventListener('pointerenter',()=>{R3.dopeHover=true});c.addEventListener('pointerleave',()=>{R3.dopeHover=false});
+ $('#r3ease').addEventListener('change',e=>dopeEase(e.target.value));
+ try{new ResizeObserver(()=>dopeDraw()).observe(c)}catch(_){}}
+
+/* ---------- import: glTF / GLB / STL ---------- */
+function stlParse(buf){const dv=new DataView(buf),n=buf.byteLength>=84?dv.getUint32(80,true):0;let P=[],I=[];
+ if(buf.byteLength>=84&&84+n*50===buf.byteLength){for(let t=0;t<n;t++){const o=84+t*50+12;for(let k=0;k<3;k++){P.push(dv.getFloat32(o+k*12,true),dv.getFloat32(o+k*12+4,true),dv.getFloat32(o+k*12+8,true));I.push(t*3+k)}}}
+ else{const s=new TextDecoder().decode(buf),re=/vertex\s+([-+\d.eE]+)\s+([-+\d.eE]+)\s+([-+\d.eE]+)/g;let m,c=0;while((m=re.exec(s))){P.push(+m[1],+m[2],+m[3]);I.push(c++)}I.length-=I.length%3}
+ for(let q=0;q<P.length;q+=3){const y=P[q+1],z=P[q+2];P[q+1]=z;P[q+2]=-y}
+ try{const w=weld({p:new Float32Array(P),i:new Uint32Array(I)},1e-6);if(w&&w.p&&w.i&&w.i.length===I.length){P=Array.from(w.p);I=Array.from(w.i)}}catch(_){}
+ return{p:P,i:I,mat:null}}
+function gltfParse(buf,isGlb,nm){let J,bin=null;
+ if(isGlb){const dv=new DataView(buf);let off=12;while(off+8<=buf.byteLength){const len=dv.getUint32(off,true),typ=dv.getUint32(off+4,true),ch=buf.slice(off+8,off+8+len);if(typ===0x4E4F534A)J=JSON.parse(new TextDecoder().decode(ch));else if(typ===0x004E4942)bin=ch;off+=8+len}}
+ else J=JSON.parse(new TextDecoder().decode(buf));
+ if(!J)throw new Error('leeg');if((J.extensionsRequired||[]).some(x=>/draco|meshopt/i.test(x)))throw new Error('draco');
+ const bufs=(J.buffers||[]).map(b=>{if(b.uri==null)return bin;if(/^data:/.test(b.uri)){const s=atob(b.uri.slice(b.uri.indexOf(',')+1)),u=new Uint8Array(s.length);for(let k=0;k<s.length;k++)u[k]=s.charCodeAt(k);return u.buffer}return null});
+ const CT={5120:[1,'getInt8'],5121:[1,'getUint8'],5122:[2,'getInt16'],5123:[2,'getUint16'],5125:[4,'getUint32'],5126:[4,'getFloat32']},NC={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16};
+ const acc=ix=>{const a=J.accessors[ix],n=NC[a.type];if(a.bufferView==null)return new Array(a.count*n).fill(0);const bv=J.bufferViews[a.bufferView],b=bufs[bv.buffer];if(!b)throw new Error('ext');const[es,g]=CT[a.componentType],st=bv.byteStride||es*n,off=(bv.byteOffset||0)+(a.byteOffset||0),dv=new DataView(b),out=new Array(a.count*n);
+  for(let k=0;k<a.count;k++)for(let c=0;c<n;c++)out[k*n+c]=dv[g](off+k*st+c*es,true);if(a.normalized){const m={5120:127,5121:255,5122:32767,5123:65535}[a.componentType];if(m)for(let k=0;k<out.length;k++)out[k]=Math.max(-1,out[k]/m)}return out};
+ const mul=(A,B)=>{const o=new Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=A[k*4+j]*B[i*4+k];o[i*4+j]=s}return o};
+ const loc=n=>{if(n.matrix)return n.matrix.slice();const[tx,ty,tz]=n.translation||[0,0,0],[qx,qy,qz,qw]=n.rotation||[0,0,0,1],[sx,sy,sz]=n.scale||[1,1,1],xx=qx*qx,yy=qy*qy,zz=qz*qz,xy=qx*qy,xz=qx*qz,yz=qy*qz,wx=qw*qx,wy=qw*qy,wz=qw*qz;
+  return[(1-2*(yy+zz))*sx,2*(xy+wz)*sx,2*(xz-wy)*sx,0,2*(xy-wz)*sy,(1-2*(xx+zz))*sy,2*(yz+wx)*sy,0,2*(xz+wy)*sz,2*(yz-wx)*sz,(1-2*(xx+yy))*sz,0,tx,ty,tz,1]};
+ const hex=c=>'#'+c.slice(0,3).map(v=>Math.round(Math.pow(clamp(v,0,1),1/2.2)*255).toString(16).padStart(2,'0')).join('');
+ const mat=mi=>{const m=J.materials&&J.materials[mi];if(!m)return null;const pb=m.pbrMetallicRoughness||{},bc=pb.baseColorFactor||[1,1,1,1],tx=!!pb.metallicRoughnessTexture,o={c:pb.baseColorFactor?hex(bc):pb.baseColorTexture?'#c8c8c8':'#ffffff',met:pb.metallicFactor??(tx?0:1),rou:pb.roughnessFactor??(tx?.6:1),op:bc[3]??1};
+  if(m.emissiveFactor&&m.emissiveFactor.some(v=>v>0)){o.emi=hex(m.emissiveFactor);o.ei=1}return o};
+ const parts=[],sc=J.scenes&&J.scenes[J.scene||0];let roots=sc&&sc.nodes;if(!roots){const ch=new Set();(J.nodes||[]).forEach(n=>(n.children||[]).forEach(c=>ch.add(c)));roots=(J.nodes||[]).map((_,i)=>i).filter(i=>!ch.has(i))}
+ const walk=(ni,PM,dep)=>{if(dep>64)return;const n=J.nodes[ni],M=mul(PM,loc(n));
+  if(n.mesh!=null){const me=J.meshes[n.mesh];(me.primitives||[]).forEach((pr,pi)=>{if(pr.mode!=null&&pr.mode!==4)return;if(pr.extensions&&Object.keys(pr.extensions).some(x=>/draco/i.test(x)))throw new Error('draco');if(pr.attributes.POSITION==null)return;
+   const pos=acc(pr.attributes.POSITION),cnt=pos.length/3,P=new Array(pos.length);for(let k=0;k<cnt;k++){const x=pos[k*3],y=pos[k*3+1],z=pos[k*3+2];P[k*3]=M[0]*x+M[4]*y+M[8]*z+M[12];P[k*3+1]=M[1]*x+M[5]*y+M[9]*z+M[13];P[k*3+2]=M[2]*x+M[6]*y+M[10]*z+M[14]}
+   const I=pr.indices!=null?acc(pr.indices).map(v=>v|0):Array.from({length:cnt},(_,k)=>k);I.length-=I.length%3;const det=M[0]*(M[5]*M[10]-M[9]*M[6])-M[4]*(M[1]*M[10]-M[9]*M[2])+M[8]*(M[1]*M[6]-M[5]*M[2]);if(det<0)for(let t=0;t<I.length;t+=3){const a=I[t+1];I[t+1]=I[t+2];I[t+2]=a}
+   parts.push({name:(n.name||me.name||nm)+((me.primitives||[]).length>1?' '+(pi+1):''),p:P,i:I,mat:mat(pr.material)})})}
+  (n.children||[]).forEach(c=>walk(c,M,dep+1))};
+ roots.forEach(r=>walk(r,[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],0));return parts}
+function meshImport(){const inp=document.createElement('input');inp.type='file';inp.accept='.glb,.gltf,.stl';inp.onchange=async()=>{const f=inp.files[0];if(!f)return;
+ try{const nm=f.name.replace(/\.[^.]+$/,''),ext=(f.name.split('.').pop()||'').toLowerCase(),buf=await f.arrayBuffer(),glb=buf.byteLength>=12&&new DataView(buf).getUint32(0,true)===0x46546C67;
+  let parts=ext==='stl'&&!glb?[{name:nm,...stlParse(buf)}]:gltfParse(buf,glb,nm);parts=parts.filter(p=>p.i.length>=3);if(!parts.length)throw new Error('leeg');
+  let tot=0;for(const p of parts)tot+=p.i.length/3;if(tot>300000){toast('Dit model is te zwaar (meer dan 300.000 driehoeken)');return}
+  if(parts.length>48){const P=[],I=[];for(const p of parts){const b=P.length/3;for(const v of p.p)P.push(v);for(const v of p.i)I.push(v+b)}parts=[{name:nm,p:P,i:I,mat:parts[0].mat}]}
+  const b=[1e30,1e30,1e30,-1e30,-1e30,-1e30];for(const p of parts)for(let q=0;q<p.p.length;q+=3)for(let d=0;d<3;d++){b[d]=Math.min(b[d],p.p[q+d]);b[d+3]=Math.max(b[d+3],p.p[q+d])}
+  const k=2.5/Math.max(1e-6,b[3]-b[0],b[4]-b[1],b[5]-b[2]),cx=(b[0]+b[3])/2,cz=(b[2]+b[5])/2,made=[];
+  for(const p of parts){const P=new Array(p.p.length);for(let q=0;q<p.p.length;q+=3){P[q]=+((p.p[q]-cx)*k).toFixed(4);P[q+1]=+((p.p[q+1]-b[1])*k).toFixed(4);P[q+2]=+((p.p[q+2]-cz)*k).toFixed(4)}made.push(obj3('raw',{name:p.name||nm,pp:{g:geoPut({p:P,i:Array.from(p.i)})},pos:[0,0,0],mat:p.mat||{}}))}
+  if(made.length===1)r3add(made[0]);else{SC().objs.push(...made);R3.sel=made[0].id;r3push();r3ui()}
+  toast(`${made.length} ${tr(made.length===1?'object':'objecten')} · ${tot.toLocaleString('nl-NL')} ${tr('driehoeken')}`)}
+ catch(e){console.error(e);toast(e&&e.message==='draco'?'Dit bestand gebruikt Draco- of meshopt-compressie; dat kan Facetta nog niet lezen':e&&e.message==='ext'?'Dit glTF-bestand verwijst naar losse bestanden. Gebruik een GLB of een glTF met ingesloten data':'Dit bestand kon niet worden gelezen')}};inp.click()}
+
+/* ---------- keys ---------- */
+function r3keys55(e){if(!R3.on)return;const tg=e.target,typing=/INPUT|TEXTAREA|SELECT/.test(tg.tagName)||tg.isContentEditable;if(typing||!$('#modal').hidden||($('#ask')&&!$('#ask').hidden)||R3.modal)return;
+ const k=e.key,lk=k.toLowerCase(),ctrl=e.ctrlKey||e.metaKey;let h=true;
+ if(R3.dopeHover&&R3.dope&&(k==='Delete'||k==='Backspace')&&R3.dsel.size)dopeDel();
+ else if(R3.sculpt&&!ctrl){if(k==='['||k===']'){R3.sculpt.r=clamp(+(R3.sculpt.r*(k===']'?1.15:1/1.15)).toFixed(3),.02,3);editBar();R3.need=true}else if(k.length===1&&'12345'.includes(k)){R3.sculpt.b=['draw','smooth','flat','grab','inf'][+k-1];editBar()}else if(lk==='x'){R3.sculpt.sym=!R3.sculpt.sym;editBar()}else h=false}
+ else if(R3.edit&&!R3.sculpt){if(ctrl&&lk==='i')EOX.inv();else if(ctrl||e.altKey)h=false;else if(lk==='i')EOX.inset();else if(lk==='e'&&e.shiftKey)EOX.bevel();else if(lk==='s'&&e.shiftKey)EOX.smooth();else if(lk==='f')EOX.fill();else if(lk==='l')EOX.linked();else if(k==='+'||k==='='||e.code==='NumpadAdd')EOX.grow();else if(k==='-'||e.code==='NumpadSubtract')EOX.shrink();else if(lk==='o')EOX.prop();else h=false}
+ else h=false;
+ if(h){e.preventDefault();e.stopImmediatePropagation()}}
+
+/* ---------- build and wire up ---------- */
+function r3v55(){const d=$('#r3');if(!d||d.dataset.v55)return;d.dataset.v55='1';
+ const ws=document.createElement('nav');ws.className='r3ws';ws.setAttribute('aria-label','Werkruimtes');ws.innerHTML=WS3.map(([k,n])=>`<button data-ws="${k}">${n}</button>`).join('');d.querySelector('.r3brand').after(ws);
+ const tabs=$('#r3tabs'),pb=$('#r3pb'),wrap=document.createElement('div');wrap.className='r3props';tabs.before(wrap);wrap.append(tabs,pb);tabs.querySelectorAll('[data-pt]').forEach(b=>{b.title=(b.querySelector('span')||b).textContent.trim()});
+ const ds=document.createElement('section');ds.id='r3dope';ds.hidden=true;ds.setAttribute('aria-label','Sleutel-editor');
+ ds.innerHTML=`<div class="dh"><div class="r3seg"><button data-dv="keys">${sv3('key',13)}<span>Sleutels</span></button><button data-dv="curves">${sv3('curve',13)}<span>Curven</span></button></div><span class="dhi" id="r3dsi"></span><span class="sp"></span><label class="dhl">Overgang <select id="r3ease">${EASES3.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select></label><button class="ib" data-dv="close" title="Sleutel-editor sluiten" aria-label="Sluiten">×</button></div><canvas id="r3ds" aria-label="Sleutel-editor"></canvas>`;
+ d.querySelector('.r3t').before(ds);
+ $('#r3pre').insertAdjacentHTML('beforebegin',`<button id="r3dsb" data-tl2="dope" title="Sleutels en curven bewerken">${sv3('curve',14)}<span>Sleutel-editor</span></button>`);
+ d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ws)return setWs3(b.dataset.ws);
+  if(b.dataset.tl2==='dope'){R3.dope=!R3.dope;return dopeShow()}
+  if(b.dataset.dv){if(b.dataset.dv==='close')R3.dope=false;else R3.dview=b.dataset.dv;return dopeShow()}
+  if(b.dataset.sb&&R3.sculpt){const k=b.dataset.sb;if(k==='sym')R3.sculpt.sym=!R3.sculpt.sym;else if(k==='fine')return sculptFine();else R3.sculpt.b=k;editBar();return}
+  if(b.dataset.qa)return r3addAct(b.dataset.qa)});
+ d.addEventListener('input',e=>{const el=e.target;if(el.dataset&&el.dataset.sr&&R3.sculpt){R3.sculpt[el.dataset.sr]=+el.value;R3.need=true}else if(el.matches&&el.matches('[data-pr]')){R3.propR=Math.max(.01,+el.value||1);R3.propSet=true}});
+ dopeInit();r3wsUI()}
+function b13Init(){Object.assign(R3,{ws:'layout',sculpt:null,scPref:null,sbr:null,prop:false,propR:1,propSet:false,dope:false,dview:'keys',dsel:new Set(),dsLock:null,dopeHover:false});
+ Object.assign(IC3,{sphere:'<circle cx="10" cy="10" r="7"/><ellipse cx="10" cy="10" rx="7" ry="2.6"/>',cyl:'<ellipse cx="10" cy="4.5" rx="6" ry="2"/><path d="M4 4.5v11c0 1.1 2.7 2 6 2s6-.9 6-2v-11"/>',plane:'<path d="M2 13.5l5-6h11l-5 6z"/>',text3:'<path d="M4.5 4.5h11M10 4.5v11"/>',imp:'<path d="M10 3v9M6.5 8.5L10 12l3.5-3.5"/><path d="M3.5 13v3.5h13V13"/>',curve:'<path d="M2.5 16c4.5 0 4.5-12 7.5-12s3 12 7.5 12"/>'});
+ const rb=r3build;r3build=function(){const had=!!$('#r3');rb();if(!had)r3v55()};
+ const ru=r3ui;r3ui=function(){ru();r3wsUI();dopeDraw()};
+ const rp=r3panel;r3panel=function(){rp();const b=$('#r3pb'),d=$('#r3');if(!b||!d||!d.dataset.v55)return;const t=R3.ptab,o=selObj(),sc=SC();
+  if(!o&&(t==='obj'||t==='geo'||t==='mat'))b.innerHTML=emptyHTML3();
+  if(t==='render'){const a=b.querySelector('[data-a3="animrender"]');if(a)a.insertAdjacentHTML('afterend',postHTML3(sc.render))}
+  const nm={obj:'Object',geo:'Vorm',mat:'Materiaal',world:'Wereld',render:'Render'}[t]||'';const sub=o&&(t==='obj'||t==='geo'||t==='mat')?`<span class="no-i18n">${esc(o.name)}</span>`:!o&&(t==='obj'||t==='geo'||t==='mat')?'<span>Scène</span>':'';
+  b.insertAdjacentHTML('afterbegin',`<div class="r3pt">${sv3(t,14)}<b>${nm}</b>${sub}</div>`)};
+ const eb=editBar;editBar=function(){eb();const b=$('#r3eb');if(!b||!R3.edit||b.hidden)return;
+  if(R3.sculpt){b.innerHTML=sculptBarHTML();b.classList.add('sc');return}b.classList.remove('sc');
+  const sub=b.querySelector('[data-eo="sub"]');if(sub)sub.insertAdjacentHTML('afterend','<button data-eo="inset" title="Vlakken inzetten (I)">Inzetten</button><button data-eo="bevel" title="Afgeschuind extruderen (Shift+E)">Afschuinen</button><button data-eo="smooth" title="Punten gladmaken (Shift+S)">Gladmaken</button><button data-eo="fill" title="Opening vullen (F)">Vullen</button>');
+  const del=b.querySelector('[data-eo="del"]');if(del)del.insertAdjacentHTML('afterend',`<i></i><button data-eo="linked" title="Alles wat eraan vastzit selecteren (L)">Gekoppeld</button><button data-eo="grow" title="Selectie groter (+)">Groter</button><button data-eo="shrink" title="Selectie kleiner (−)">Kleiner</button><button data-eo="inv" title="Selectie omkeren (Ctrl+I)">Omkeren</button><i></i><button data-eo="prop" class="${R3.prop?'on':''}" title="Proportioneel bewerken (O)">Proportioneel</button>${R3.prop?`<label class="r3pr">Straal <input type="number" min="0.01" step="0.1" data-pr value="${R3.propR}"></label>`:''}`)};
+ const eo=editOp;editOp=function(k){if(R3.edit&&EOX[k])return EOX[k]();return eo(k)};
+ const ex=editExit;editExit=function(){if(R3.sculpt)R3.scPref={...R3.sculpt};R3.sculpt=null;R3.sbr=null;ex();if(R3.ws==='model'||R3.ws==='sculpt')R3.ws='layout';r3wsUI()};
+ const el=editLines;editLines=function(ln,cam){if(!R3.sculpt)return el(ln,cam);const o=editObj();if(!o||!R3.sbr)return;const c=M4.tp(objM(o),R3.sbr.p),vm=cam.view,rt=[vm[0],vm[4],vm[8]],up=[vm[1],vm[5],vm[9]],R=R3.sculpt.r,col=[1,.72,.3,.95];let pr=null;
+  for(let i=0;i<=48;i++){const a=i/48*Math.PI*2,p=v3a(c,v3a(v3k(rt,Math.cos(a)*R),v3k(up,Math.sin(a)*R)));if(pr)ln(pr,p,col);pr=p}};
+ const dt=drawTrack;drawTrack=function(){dt();dopeDraw()};
+ const rh=r3hud;r3hud=function(){rh();const e=document.getElementById('r3sumT');if(e)e.textContent=(R3.lastTris||0).toLocaleString('nl-NL')};
+ const rs=r3status;r3status=function(){if(!R3.sculpt)return rs();const sb=$('#r3sb .hint');if(!sb)return;const K=(k,v)=>`<span><kbd>${esc(k)}</kbd>${esc(v)}</span>`,h=K(tr('Slepen'),tr('boetseren'))+K('Ctrl',tr('omgekeerd'))+K('Shift',tr('gladstrijken'))+K('[ ]',tr('straal'))+K('1–5',tr('penseel'))+K('X',tr('Spiegel X'))+K('Tab',tr('Klaar'));if(sb.dataset.s!==h){sb.innerHTML=h;sb.dataset.s=h}};
+ const ra=r3addAct;r3addAct=function(k){if(k==='G')return meshImport();return ra(k)};
+ const oi=ADD3.findIndex(x=>x[0]==='O');ADD3.splice(oi+1,0,['G','glTF, GLB of STL importeren…']);
+ const rm=r3menuAct;r3menuAct=function(k){if(k==='dope'){R3.dope=!R3.dope;return dopeShow()}if(k.startsWith('ease:'))return dopeEase(k.slice(5));if(k.startsWith('ws:'))return setWs3(k.slice(3));return rm(k)};
+ const ma=MENU3.anim;MENU3.anim=()=>{const L=ma(),o=selObj(),f=Math.round(SC().anim.frame),K=o&&SC().anim.keys[o.id];let cur=null;if(K)for(const ch of Object.keys(K)){const k=(K[ch]||[]).find(k=>k.f===f);if(k){cur=k.e||'ease';break}}
+  L.push('-',['dope','Sleutel-editor (sleutels en curven)','',false,!!R3.dope],'Overgang op dit beeld',...EASES3.map(([k,n])=>['ease:'+k,n,'',!cur,cur===k]));return L};
+ const mv=MENU3.view;MENU3.view=()=>[...mv(),'-','Werkruimte',...WS3.map(([k,n])=>['ws:'+k,n,'',false,(R3.sculpt?'sculpt':R3.edit?'model':(R3.ws==='anim'||R3.ws==='render')?R3.ws:'layout')===k])];
+ const st=document.createElement('style');st.textContent=CSS55;document.head.appendChild(st);
+ const X=TR55,L=['en','es','fr','de','pt','ru','zh','ja','hi','ar'],have=new Set(I18K);for(const[k,s]of Object.entries(X)){if(have.has(k))continue;const v=s.split('|');if(v.length!==10)continue;I18K.push(k);L.forEach((l,i)=>I18D[l].push(v[i]))}for(const k in I18MAP)delete I18MAP[k]}
+
 window.claude?.use?.('downloads')?.then(d=>{DL=d}).catch(()=>{});
 window.claude?.hot?.snapshot?.(()=>lastSaved);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
