@@ -1383,85 +1383,82 @@ function genNature(W,H){
  return c;
 }
 const LEAF={d:'M14 90C6 52 26 14 92 8C96 64 64 94 14 90z',vw:100,vh:100};
+/* ---- demo posters (5.6.1): editorial layouts on a grid ---- */
+function gradeImg(c,lut,grain,seed,lift=0){const x=c.getContext('2d'),im=x.getImageData(0,0,c.width,c.height),d=im.data,R=prng(seed);
+ let L=null;if(lut){const g=mkCanvas(256,1),gx=g.getContext('2d'),gr=gx.createLinearGradient(0,0,256,0);lut.forEach((s,i)=>gr.addColorStop(s[0],s[1]));gx.fillStyle=gr;gx.fillRect(0,0,256,1);L=gx.getImageData(0,0,256,1).data}
+ for(let i=0;i<d.length;i+=4){let r=d[i],g=d[i+1],b=d[i+2];if(L){const y=Math.min(255,(r*.299+g*.587+b*.114)|0);r=L[y*4];g=L[y*4+1];b=L[y*4+2]}
+  if(lift){r=lift+r*(1-lift/255);g=lift+g*(1-lift/255);b=lift+b*(1-lift/255)}const n=(R()+R()-1)*grain;d[i]=clamp(r+n,0,255);d[i+1]=clamp(g+n,0,255);d[i+2]=clamp(b+n,0,255)}
+ x.putImageData(im,0,0);return c}
+function genMist(W,H){const c=mkCanvas(W,H),x=c.getContext('2d'),R=prng(808);
+ let g=x.createLinearGradient(0,0,0,H*.7);g.addColorStop(0,'#b9c3c4');g.addColorStop(.45,'#ddd6ca');g.addColorStop(.8,'#efdcc2');g.addColorStop(1,'#f2d7b8');x.fillStyle=g;x.fillRect(0,0,W,H);
+ glowOn(x,W*.7,H*.43,W*.7,'#ffd6a3',.32);glowOn(x,W*.7,H*.43,W*.16,'#fff1dc',.55);glowOn(x,W*.7,H*.43,W*.035,'#fffaf0',.9);
+ const spruce=(X,Y,h,col)=>{const w=h*.34,n=Math.max(4,h/7|0);x.moveTo(X,Y-h);for(let i=1;i<=n;i++){const t=i/n,yy=Y-h+h*t*.92,ww=w*t*(.75+R()*.5)/2;x.lineTo(X+ww,yy);x.lineTo(X+ww*.35,yy-h*.02)}x.lineTo(X+w*.08,Y);x.lineTo(X-w*.08,Y);for(let i=n;i>=1;i--){const t=i/n,yy=Y-h+h*t*.92,ww=w*t*(.75+R()*.5)/2;x.lineTo(X-ww*.35,yy-h*.02);x.lineTo(X-ww,yy)}x.closePath()};
+ const ridge=(base,amp,fr,col,seed,tr,blur)=>{const r2=prng(seed),ph=fr.map(()=>r2()*6.283),pts=[];for(let X=-10;X<=W+10;X+=4){let y=base;fr.forEach((f,i)=>{y+=Math.sin(X/W*6.283*f+ph[i])*amp/(i+1)});pts.push([X,y])}
+  if(hasFilter&&blur)x.filter=`blur(${blur}px)`;x.fillStyle=col;x.beginPath();x.moveTo(-10,H+10);for(const p of pts)x.lineTo(p[0],p[1]);x.lineTo(W+10,H+10);x.closePath();
+  if(tr){const r3=prng(seed+3);for(let k=0;k<pts.length;k++){if(r3()>tr.d)continue;const[X,Y]=pts[k],h=tr.a+r3()**1.8*(tr.b-tr.a);spruce(X+(r3()-.5)*4,Y+h*.08,h)}}x.fill();x.filter='none'};
+ const mist=(y,h,a)=>{const f=x.createLinearGradient(0,y-h,0,y+h);f.addColorStop(0,'rgba(238,228,214,0)');f.addColorStop(.5,`rgba(238,228,214,${a})`);f.addColorStop(1,'rgba(238,228,214,0)');x.fillStyle=f;x.fillRect(0,y-h,W,h*2)};
+ ridge(H*.5,40,[1.1,2.7,6.1],'#a7b0b0',11,{d:.5,a:5,b:12},2);mist(H*.55,H*.06,.55);
+ ridge(H*.56,34,[1.5,3.4,8.2],'#8c9897',23,{d:.62,a:8,b:20},1.4);mist(H*.61,H*.06,.5);
+ ridge(H*.63,30,[.9,2.9,7.3],'#6e7d78',37,{d:.75,a:14,b:34},.8);mist(H*.68,H*.07,.42);
+ ridge(H*.71,26,[1.2,3.6,9.4],'#4c5c55',51,{d:.85,a:26,b:62},.3);mist(H*.76,H*.06,.3);
+ ridge(H*.8,22,[.8,2.4,6.6],'#2e3b35',67,{d:.55,a:70,b:190},0);
+ ridge(H*.93,14,[1.4,4.1,10.2],'#18211d',83,{d:.18,a:150,b:330},0);
+ const vg=x.createRadialGradient(W/2,H*.55,H*.3,W/2,H*.55,H*.95);vg.addColorStop(0,'rgba(20,24,22,0)');vg.addColorStop(1,'rgba(20,24,22,.32)');x.fillStyle=vg;x.fillRect(0,0,W,H);
+ return gradeImg(c,null,9,5,10)}
+function genChoir(W,H){const c=mkCanvas(W,H),x=c.getContext('2d'),R=prng(1313);x.fillStyle='#0a0705';x.fillRect(0,0,W,H);
+ glowOn(x,W*.5,H*.24,W*.95,'#5a2a14',.55);glowOn(x,W*.5,H*.25,W*.5,'#d9783c',.5);glowOn(x,W*.5,H*.24,W*.2,'#ffd9b0',.55);
+ x.save();x.globalCompositeOperation='lighter';const bm=x.createLinearGradient(0,0,0,H*.55);bm.addColorStop(0,'rgba(255,205,160,.10)');bm.addColorStop(1,'rgba(255,205,160,0)');x.fillStyle=bm;x.beginPath();x.moveTo(W*.42,-10);x.lineTo(W*.58,-10);x.lineTo(W*.82,H*.55);x.lineTo(W*.18,H*.55);x.closePath();x.fill();x.restore();
+ const shape=(X,Y,s)=>{const hr=s*.2;x.beginPath();x.ellipse(X,Y-s*.98,hr*.84,hr,0,0,Math.PI*2);x.moveTo(X-s*.1,Y-s*.8);x.bezierCurveTo(X-s*.46,Y-s*.76,X-s*.56,Y-s*.42,X-s*.6,Y+s*.9);x.lineTo(X+s*.6,Y+s*.9);x.bezierCurveTo(X+s*.56,Y-s*.42,X+s*.46,Y-s*.76,X+s*.1,Y-s*.8);x.closePath()};
+ const person=(X,Y,s,rim,body)=>{x.save();x.translate(0,-Math.max(1.5,s*.03));shape(X,Y,s);x.fillStyle=rim;x.fill();x.restore();shape(X,Y,s);x.fillStyle=body;x.fill()};
+ const rows=[[H*.3,W*.07,13,2.2,'#d98a52','#20120b'],[H*.4,W*.088,11,1.3,'#e89a5c','#170d08'],[H*.53,W*.11,9,.4,'#f2a866','#0f0906']];
+ for(const[y,s,n,bl,rim,body]of rows){if(hasFilter)x.filter=`blur(${bl}px)`;const off=(R()-.5)*s*.7;for(let i=0;i<n;i++){const X=(i+.5)/n*W+off+(R()-.5)*s*.22;person(X,y+(R()-.5)*s*.08,s*(.94+R()*.12),rim,body)}x.filter='none'}
+ const fl=x.createLinearGradient(0,H*.5,0,H);fl.addColorStop(0,'rgba(10,7,5,0)');fl.addColorStop(.35,'rgba(10,7,5,.85)');fl.addColorStop(1,'#0a0705');x.fillStyle=fl;x.fillRect(0,H*.5,W,H*.5);
+ x.save();x.globalCompositeOperation='lighter';for(let i=0;i<180;i++){const px=W*.5+(R()-.5)*W*.5,py=R()*H*.45,r=.5+R()**4*1.8;x.fillStyle=`rgba(255,226,190,${.12+R()*.35})`;x.beginPath();x.arc(px,py,r,0,Math.PI*2);x.fill()}x.restore();
+ return gradeImg(c,[[0,'#0d0907'],[.2,'#2a120a'],[.5,'#a8441c'],[.78,'#f39150'],[1,'#fff0e0']],13,9)}
+function TXT(o){const L=mk('text',{weight:400,align:'left',...o});measure(L);if(o.fit&&(L.w>o.fit||o.grow)){L.size*=o.fit/L.w;measure(L)}delete L.grow;L.x=o.right!=null?o.right-L.w/2:(o.left??0)+L.w/2;L.y=(o.top??0)+L.h/2;delete L.fit;delete L.left;delete L.right;delete L.top;return L}
 async function buildNature(){
- const W=1240,Hh=1754,cream='#fbf3e3',green='#2f6b4f',deep='#1c3a2c',sand='#8a7a5c',T=o=>mk('text',{weight:400,...o});
- S.doc={w:W,h:Hh,bg:'#101f3d',name:'Natuurwandeling',transparent:false,guides:[]};
- const soft={on:true,c:'#0a1628',a:.55,blur:28,x:0,y:8};
+ const W=1240,Hh=1754,M=72,CW=W-2*M,ink='#1e2621',mute='#6b6a60',green='#3e6a4b',paper='#ece6da';
+ S.doc={w:W,h:Hh,bg:paper,name:'Natuurwandeling',transparent:false,guides:[]};
+ await Promise.race([Promise.all(['800 40px "Inter"','600 40px "Inter"','500 40px "Inter"','italic 500 40px "Cormorant Garamond"','500 40px "Cormorant Garamond"'].map(f=>document.fonts?document.fonts.load(f).catch(()=>{}):0)),new Promise(r=>setTimeout(r,4000))]);
+ const sm={font:'Inter',weight:600,size:17,ls:3,upper:true,fill:{type:'solid',c1:ink,a1:1}},lab={font:'Inter',weight:600,size:16,ls:2.5,upper:true,fill:{type:'solid',c1:mute,a1:1}},val={font:'Inter',weight:500,size:28,lh:1.32,fill:{type:'solid',c1:ink,a1:1}};
+ const col=CW/4,cols=[['Datum','Zondag\n18 april 2027'],['Tijd','09.00 – 12.00\nverzamelen 08.45'],['Route','8 km · 3 uur\nmet koffiepauze'],['Start','Bezoekerscentrum\nDe Hooge Heide']];
+ const title=TXT({name:'Titel',text:'Natuurwandeling',font:'Inter',weight:800,size:160,ls:-5,lh:1,left:M-4,top:1046,fit:CW+6,fill:{type:'solid',c1:ink,a1:1}});
  S.layers=[
-  mk('image',{name:'Foto: bos bij zonsopkomst',x:W/2,y:Hh/2,w:W,h:Hh,bmp:newBmp(genNature(W,Hh)),locked:true,adj:{...defAdj,con:8,vib:14,vig:28,grain:7}}),
-  mk('rays',{name:'Zonnestralen',x:W/2,y:995,w:2800,h:2800,count:30,spread:.32,rot:4,locked:true,blend:'screen',opacity:.11,fill:{type:'radial',c1:'#ffe7c2',a1:.9,c2:'#ffb070',a2:0}}),
-  mk('rect',{name:'Verloop boven',x:W/2,y:330,w:W,h:660,locked:true,fill:{type:'linear',c1:'#0b1730',a1:.75,c2:'#0b1730',a2:0,angle:90}}),
-  mk('image',{name:'Lichtpuntjes',x:W/2,y:Hh/2,w:W,h:Hh,bmp:newBmp(genDust(W,Hh,9,260)),locked:true,blend:'screen',opacity:.55}),
-  T({name:'Uitnodiging',text:'Wandelclub Groene Voetstappen nodigt je uit',font:'Montserrat',weight:600,size:24,ls:7,upper:true,x:W/2,y:118,fill:{type:'solid',c1:'#e9dcc4',a1:1}}),
-  mk('path',{name:'Blaadje',...LEAF,x:W/2,y:174,w:42,h:42,rot:-45,fill:{type:'solid',c1:'#b8e0b4',a1:1}}),
-  T({name:'Natuur',text:'Natuur',font:'DM Serif Display',size:280,lh:1,x:W/2,y:330,fill:{type:'solid',c1:cream,a1:1},shadow:soft}),
-  T({name:'wandeling',text:'wandeling',font:'DM Serif Display',italic:true,size:196,lh:1,x:W/2,y:520,fill:{type:'linear',c1:'#fff0d4',a1:1,c2:'#ffb47e',a2:1,angle:90},shadow:soft}),
-  T({name:'bij zonsopkomst',text:'bij zonsopkomst',font:'Satisfy',size:86,x:W/2+40,y:660,rot:-4,fill:{type:'solid',c1:'#ffd88f',a1:1},shadow:{on:true,c:'#2a1a3a',a:.55,blur:16,x:0,y:5}}),
-  mk('ellipse',{name:'Badge',x:1030,y:800,w:210,h:210,rot:8,fill:{type:'radial',c1:'#3f8a63',a1:1,c2:'#245a41',a2:1},shadow:{on:true,c:'#0a1628',a:.5,blur:24,x:0,y:10}}),
-  mk('ellipse',{name:'Badge ring',x:1030,y:800,w:180,h:180,fill:{type:'none'},stroke:{on:true,c:'#ffffff',a:.75,w:2,dash:7}}),
-  T({name:'Badge tekst',text:'Voor het\nhele gezin',font:'Montserrat',weight:800,size:27,lh:1.08,ls:1,upper:true,x:1030,y:800,rot:8,fill:{type:'solid',c1:'#ffffff',a1:1}}),
-  mk('rect',{name:'Infokaart',x:W/2,y:1490,w:1060,h:400,radius:30,fill:{type:'solid',c1:'#f7f1e3',a1:.96},shadow:{on:true,c:'#04100b',a:.55,blur:40,x:0,y:16}}),
-  mk('ellipse',{name:'Bladcirkel',x:W/2,y:1290,w:96,h:96,fill:{type:'solid',c1:green,a1:1},stroke:{on:true,c:'#f7f1e3',a:1,w:6}}),
-  mk('path',{name:'Blad',...LEAF,x:W/2,y:1290,w:46,h:46,rot:-45,fill:{type:'solid',c1:'#f7f1e3',a1:1}}),
-  T({name:'Datum',text:'Zondag 18 april 2027',font:'Montserrat',weight:800,size:46,ls:3,upper:true,x:W/2,y:1372,fill:{type:'solid',c1:deep,a1:1}}),
-  T({name:'Tijd',text:'09:00 – 12:00  ·  verzamelen om 08:45',font:'Montserrat',weight:500,size:30,x:W/2,y:1424,fill:{type:'solid',c1:'#4f6b58',a1:1}}),
-  mk('line',{name:'Scheiding boven',x:W/2,y:1462,w:900,h:4,stroke:{on:true,c:'#d6c8a8',a:1,w:2}}),
-  T({name:'Afstand',text:'8 km',font:'DM Serif Display',size:64,x:330,y:1515,fill:{type:'solid',c1:green,a1:1}}),
-  T({name:'Afstand label',text:'afstand',font:'Montserrat',weight:600,size:21,ls:4,upper:true,x:330,y:1566,fill:{type:'solid',c1:sand,a1:1}}),
-  mk('line',{name:'Kolomlijn 1',x:475,y:1535,w:84,h:4,rot:90,stroke:{on:true,c:'#d6c8a8',a:1,w:2}}),
-  T({name:'Duur',text:'3 uur',font:'DM Serif Display',size:64,x:620,y:1515,fill:{type:'solid',c1:green,a1:1}}),
-  T({name:'Duur label',text:'met pauze',font:'Montserrat',weight:600,size:21,ls:4,upper:true,x:620,y:1566,fill:{type:'solid',c1:sand,a1:1}}),
-  mk('line',{name:'Kolomlijn 2',x:765,y:1535,w:84,h:4,rot:90,stroke:{on:true,c:'#d6c8a8',a:1,w:2}}),
-  T({name:'Prijs',text:'Gratis',font:'DM Serif Display',size:64,x:910,y:1515,fill:{type:'solid',c1:green,a1:1}}),
-  T({name:'Prijs label',text:'met gids',font:'Montserrat',weight:600,size:21,ls:4,upper:true,x:910,y:1566,fill:{type:'solid',c1:sand,a1:1}}),
-  mk('line',{name:'Scheiding onder',x:W/2,y:1606,w:900,h:4,stroke:{on:true,c:'#d6c8a8',a:1,w:2}}),
-  T({name:'Startpunt',text:'Start: Bezoekerscentrum De Hooge Heide',font:'Montserrat',weight:700,size:28,x:W/2,y:1646,fill:{type:'solid',c1:deep,a1:1}}),
-  T({name:'Aanmelden',text:'Aanmelden via groenevoetstappen.nl  ·  stevige schoenen aanbevolen',font:'Montserrat',weight:600,size:22,ls:2,x:W/2,y:1724,fill:{type:'solid',c1:'#e9dcc4',a1:1}})
+  TXT({name:'Afzender',text:'Wandelclub Groene Voetstappen',...sm,left:M,top:66}),
+  TXT({name:'Editie',text:'Wandeling 04 · voorjaar 2027',...sm,right:W-M,top:66,align:'right'}),
+  mk('image',{name:'Foto: heide in ochtendmist',x:W/2,y:116+450,w:CW,h:900,bmp:newBmp(genMist(CW,900)),locked:true}),
+  title,
+  TXT({name:'Ondertitel',text:'Bij het eerste licht over De Hooge Heide',font:'Cormorant Garamond',italic:true,weight:500,size:50,left:M,top:title.y+title.h/2+10,fill:{type:'solid',c1:'#3b4a40',a1:1}}),
+  mk('rect',{name:'Lijn boven info',x:W/2,y:1352,w:CW,h:2,fill:{type:'solid',c1:ink,a1:1}}),
+  ...cols.flatMap(([l,v],i)=>[TXT({name:l,text:l,...lab,left:M+i*col,top:1376}),TXT({name:l+' (gegevens)',text:v,...val,left:M+i*col,top:1410})]),
+  mk('rect',{name:'Lijn onder info',x:W/2,y:1600,w:CW,h:2,fill:{type:'solid',c1:ink,a1:.25}}),
+  mk('path',{name:'Beeldmerk blad',...LEAF,x:M+17,y:1650,w:34,h:34,rot:-45,fill:{type:'solid',c1:green,a1:1}}),
+  TXT({name:'Website',text:'groenevoetstappen.nl',font:'Inter',weight:700,size:26,left:M+50,top:1634,fill:{type:'solid',c1:ink,a1:1}}),
+  TXT({name:'Praktisch',text:'Gratis, met gids  ·  aanmelden vooraf  ·  stevige schoenen',font:'Inter',weight:500,size:22,right:W-M,top:1638,align:'right',fill:{type:'solid',c1:'#4a4a42',a1:1}})
  ];
- S.sel=null;S.multi=[];PC.clear();
- await fontsReady();
- for(const L of S.layers)if(L.type==='text')measure(L);
-}
+ S.sel=null;S.multi=[];PC.clear();await fontsReady();for(const L of S.layers)if(L.type==='text')measure(L)}
 async function buildPoster(){
- const W=1240,Hh=1754,gold='#f2b84b',cream='#f7e7c6',GF=G('gold'),dark={on:true,c:'#0a0312',a:.85,blur:18,x:0,y:3};
- S.doc={w:W,h:Hh,bg:'#0b0412',name:'Gospelposter',transparent:false};
- const T=o=>mk('text',{weight:400,...o});
+ const W=1240,Hh=1754,M=72,CW=W-2*M,cream='#f3ebdf',acc='#ff6b2c',bg='#120d0b';
+ S.doc={w:W,h:Hh,bg,name:'Gospelposter',transparent:false};
+ await Promise.race([Promise.all(['400 40px "Anton"','600 40px "Inter"','500 40px "Inter"','italic 500 40px "Cormorant Garamond"'].map(f=>document.fonts?document.fonts.load(f).catch(()=>{}):0)),new Promise(r=>setTimeout(r,4000))]);
+ const sm={font:'Inter',weight:600,size:17,ls:3,upper:true,fill:{type:'solid',c1:cream,a1:.9}},lab={font:'Inter',weight:600,size:16,ls:3,upper:true,fill:{type:'solid',c1:acc,a1:1}},val={font:'Inter',weight:500,size:28,lh:1.36,fill:{type:'solid',c1:cream,a1:1}};
+ const col=CW/3,cols=[['Wanneer','Zaterdag 13 maart 2027\nDeuren 19.00\nAanvang 19.30'],['Waar','Fonteinkerk\nUtrecht centrum\nGratis entree'],['Met','Living Voices Gospelkoor\nThe Hope Singers\nGrace Notes Band']];
+ const t1=TXT({name:'Titel: Gospel',text:'GOSPEL',font:'Anton',size:360,lh:.9,ls:2,left:M-6,top:560,fit:CW+10,grow:true,fill:{type:'solid',c1:cream,a1:1}});
+ const t2=TXT({name:'Titel: Night',text:'NIGHT',font:'Anton',size:t1.size,lh:.9,ls:2,left:M-6,top:t1.y+t1.h/2-6,fill:{type:'solid',c1:acc,a1:1}});
  S.layers=[
-  mk('image',{name:'Foto: koor in tegenlicht',x:W/2,y:Hh/2,w:W,h:Hh,bmp:newBmp(genStage(W,Hh)),locked:true,adj:{...defAdj,con:14,vib:12,temp:6,vig:42,grain:12}}),
-  mk('rays',{name:'Lichtstralen',x:W/2,y:520,w:2600,h:2600,count:36,spread:.38,rot:3,locked:true,blend:'screen',opacity:.24,fill:{type:'radial',c1:'#ffe9bf',a1:.85,c2:'#ff9a4a',a2:0}}),
-  mk('rect',{name:'Kleurtint (zacht licht)',x:W/2,y:Hh/2,w:W,h:Hh,locked:true,blend:'soft-light',opacity:.38,fill:{type:'radial',c1:'#ff9a3d',a1:1,c2:'#2b0a4a',a2:1}}),
-  mk('rect',{name:'Verloop boven',x:W/2,y:210,w:W,h:420,locked:true,fill:{type:'linear',c1:'#0a0312',a1:.85,c2:'#0a0312',a2:0,angle:90}}),
-  mk('rect',{name:'Verloop onder',x:W/2,y:1502,w:W,h:504,locked:true,fill:{type:'linear',c1:'#0a0312',a1:0,c2:'#0a0312',a2:.97,angle:90,mid:true,c3:'#0a0312',a3:.8,pos:.42}}),
-  mk('image',{name:'Gouden stofdeeltjes',x:W/2,y:Hh/2,w:W,h:Hh,bmp:newBmp(genDust(W,Hh,21,650)),locked:true,blend:'screen',opacity:.85}),
-  mk('rect',{name:'Kader',x:W/2,y:Hh/2,w:W-72,h:Hh-72,locked:true,fill:{type:'none'},stroke:{on:true,c:gold,a:.8,w:3}}),
-  mk('rect',{name:'Kader binnen',x:W/2,y:Hh/2,w:W-100,h:Hh-100,locked:true,fill:{type:'none'},stroke:{on:true,c:gold,a:.35,w:1.5}}),
-  T({name:'Presenteert',text:'Living Voices Gospelkoor presenteert',font:'Montserrat',weight:600,size:25,ls:8,upper:true,arc:24,x:W/2,y:150,fill:{type:'solid',c1:cream,a1:1}}),
-  mk('path',{name:'Ornament boven',...ORN,x:W/2,y:218,w:260,h:34.7,fill:{type:'solid',c1:gold,a1:1}}),
-  T({name:'GOSPEL',text:'GOSPEL',font:'Anton',size:350,ls:10,lh:1,x:W/2,y:572,fill:GF,ext:{on:true,depth:12,angle:90,c:'#6b3a0e',a:1},shadow:{on:true,c:'#ff8a1f',a:.5,blur:80,x:0,y:0}}),
-  mk('image',{name:'Glitter (uitknipmasker)',x:W/2,y:Hh/2,w:W,h:Hh,bmp:newBmp(genGlitter(W,Hh,5)),clip:true,blend:'screen',opacity:.9,locked:true}),
-  T({name:'Lift your voice',text:'Lift your voice',font:'Great Vibes',size:150,x:575,y:345,rot:-7,fill:{...GF,c1:'#fff8e1'},shadow:{on:true,c:'#12040f',a:.8,blur:20,x:0,y:8}}),
-  mk('line',{name:'Lijn links',x:270,y:778,w:140,h:4,stroke:{on:true,c:gold,a:1,w:3}}),
-  T({name:'NIGHT',text:'NIGHT',font:'Montserrat',weight:800,size:70,ls:60,x:W/2,y:778,fill:{type:'solid',c1:'#ffffff',a1:1},shadow:{on:true,c:'#000000',a:.5,blur:16,x:0,y:4}}),
-  mk('line',{name:'Lijn rechts',x:970,y:778,w:140,h:4,stroke:{on:true,c:gold,a:1,w:3}}),
-  T({name:'Dag',text:'Zaterdag',font:'Oswald',weight:600,size:38,ls:6,upper:true,x:345,y:935,fill:{type:'solid',c1:'#ffffff',a1:1},shadow:dark}),
-  mk('line',{name:'Datumlijn links',x:490,y:935,w:110,h:4,rot:90,stroke:{on:true,c:gold,a:.9,w:2}}),
-  T({name:'13',text:'13',font:'Anton',size:180,lh:1,x:W/2,y:935,fill:GF,shadow:{on:true,c:'#000000',a:.5,blur:20,x:0,y:8}}),
-  mk('line',{name:'Datumlijn rechts',x:750,y:935,w:110,h:4,rot:90,stroke:{on:true,c:gold,a:.9,w:2}}),
-  T({name:'Maand',text:'Maart 2027',font:'Oswald',weight:600,size:38,ls:6,upper:true,x:895,y:935,fill:{type:'solid',c1:'#ffffff',a1:1},shadow:dark}),
-  T({name:'Tijden',text:'Deuren 19:00  ·  Aanvang 19:30',font:'Montserrat',weight:500,size:30,x:W/2,y:1062,fill:{type:'solid',c1:cream,a1:1},shadow:dark}),
-  T({name:'Locatie',text:'Fonteinkerk · Utrecht',font:'Montserrat',weight:800,size:36,ls:5,upper:true,x:W/2,y:1112,fill:{type:'solid',c1:gold,a1:1},shadow:dark}),
-  mk('poly',{name:'Zegel',x:1060,y:405,w:196,h:196,rot:12,sides:30,star:true,inner:.93,fill:{...GF,angle:60},shadow:{on:true,c:'#0a0312',a:.7,blur:26,x:0,y:12}}),
-  mk('ellipse',{name:'Zegel ring',x:1060,y:405,w:156,h:156,fill:{type:'none'},stroke:{on:true,c:'#5c2e0a',a:.7,w:2.5}}),
-  T({name:'Zegel tekst',text:'Gratis\nentree',font:'Anton',size:40,lh:1.02,ls:1,upper:true,x:1060,y:405,rot:12,fill:{type:'solid',c1:'#3a1606',a1:1}}),
-  T({name:'Met',text:'met',font:'Great Vibes',size:84,x:W/2,y:1488,fill:{type:'solid',c1:'#ffd27a',a1:1}}),
-  T({name:'Artiesten',text:'Living Voices Gospelkoor\nThe Hope Singers  ·  Grace Notes Band',font:'Montserrat',weight:700,size:34,lh:1.5,x:W/2,y:1568,fill:{type:'solid',c1:'#ffffff',a1:1}}),
-  mk('path',{name:'Ornament onder',...ORN,x:W/2,y:1630,w:200,h:26.7,fill:{type:'solid',c1:gold,a1:1}}),
-  T({name:'Info',text:'Info & reserveren  ·  liftyourvoice.nl',font:'Montserrat',weight:600,size:24,ls:3,upper:true,x:W/2,y:1670,fill:{type:'solid',c1:cream,a1:1}})
+  mk('image',{name:'Foto: koor in tegenlicht',x:W/2,y:560,w:W,h:1120,bmp:newBmp(genChoir(W,1120)),locked:true}),
+  mk('rect',{name:'Overgang foto',x:W/2,y:1000,w:W,h:260,locked:true,fill:{type:'linear',c1:bg,a1:0,c2:bg,a2:1,angle:90}}),
+  TXT({name:'Presenteert',text:'Living Voices presenteert',...sm,left:M,top:66}),
+  TXT({name:'Editie',text:'Editie 2027',...sm,right:W-M,top:66,align:'right'}),
+  t1,t2,
+  TXT({name:'Ondertitel',text:'Een avond vol koren, soul en samenzang',font:'Cormorant Garamond',italic:true,weight:500,size:46,left:M,top:t2.y+t2.h/2+14,fill:{type:'solid',c1:cream,a1:.92}}),
+  mk('rect',{name:'Lijn boven info',x:W/2,y:1392,w:CW,h:2,fill:{type:'solid',c1:cream,a1:.35}}),
+  ...cols.flatMap(([l,v],i)=>[TXT({name:l,text:l,...lab,left:M+i*col,top:1416}),TXT({name:l+' (gegevens)',text:v,...val,left:M+i*col,top:1450})]),
+  mk('rect',{name:'Lijn onder info',x:W/2,y:1606,w:CW,h:2,fill:{type:'solid',c1:cream,a1:.18}}),
+  TXT({name:'Reserveren',text:'Reserveren via liftyourvoice.nl',font:'Inter',weight:600,size:24,left:M,top:1642,fill:{type:'solid',c1:cream,a1:1}}),
+  TXT({name:'Datum groot',text:'13.03',font:'Anton',size:60,ls:1,right:W-M,top:1626,align:'right',fill:{type:'solid',c1:acc,a1:1}})
  ];
- S.sel=null;PC.clear();
- await fontsReady();
- for(const L of S.layers)if(L.type==='text')measure(L);
-}
+ S.sel=null;S.multi=[];PC.clear();await fontsReady();for(const L of S.layers)if(L.type==='text')measure(L)}
 
 /* ---------- transform, selection, clipboard and styles ---------- */
 const editable=()=>selLayers().filter(l=>!l.locked);
