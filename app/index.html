@@ -5270,7 +5270,7 @@ function layoutChain(ch){
  const h=ch[0],paras=h.paras&&h.paras.length?h.paras:fromText(h);let numN=0;
  const PS=paras.map(p=>{const P=paraSt(h,p);if(P.list==='num')numN++;else numN=0;const toks=[];
   for(const r of p.runs||[]){const s=runSt(P,r),f=stFont(s);ensureFont(f);let t=tok(r.t||'');if(s.upper)t=t.toUpperCase();else if(s.caps==='asc')t=t.toLowerCase();
-   for(const part of t.split(/(\n| +)/)){if(!part)continue;if(part==='\n'){toks.push({br:1,s,f});continue}toks.push({t:part,s,f,sp:part[0]===' ',w:mw(f,part,s.ls)})}}
+   for(const part of t.split(/(\n| +)/)){if(!part)continue;if(part==='\n'){toks.push({br:1,s,f});continue}toks.push({t:part,s,f,sp:part[0]===' ',w:mw(f,part,s.ls)+(s.ls>0?s.ls:0)})}}
   if(!toks.some(k=>!k.br)){const f=stFont(P);ensureFont(f);toks.push({t:'',s:P,f,sp:false,w:0})}
   return{P,toks,num:numN}});
  const out={over:false},cols=[];
@@ -5471,50 +5471,128 @@ function bindSty(){$('#pbody').addEventListener('click',e=>{const b=e.target.clo
  else if(d.stnew){if(d.stnew==='pfrom'){const L=cur();if(!L||L.type!=='text')return;styDlg('p',null,{font:L.font,weight:L.weight,size:Math.round(L.size),italic:L.italic||undefined,lh:L.lh,ls:L.ls||undefined,align:L.align,upper:L.upper||undefined,color:L.fill.type==='solid'?L.fill.c1:undefined})}else styDlg(d.stnew,null)}})}
 
 /* ---- newsletter template: two pages with master page, threaded columns and styles ---- */
+function genRouteMap(W,H){const s=2,c=mkCanvas(W*s,H*s),x=c.getContext('2d');x.scale(s,s);const R=prng(4417);
+ x.fillStyle='#e7e1d3';x.fillRect(0,0,W,H);
+ const hills=[[.28,.3,.2,1],[.72,.62,.24,.85],[.55,.2,.12,.55],[.18,.78,.14,.5]],nz=[];for(let i=0;i<6;i++)nz.push([R()*6.28,R()*6.28,1.5+R()*3,1.5+R()*3]);
+ const hgt=(px,py)=>{const u=px/W,v=py/H;let h=0;for(const[a,b,r,k]of hills){const dx=(u-a)*W/H,dy=v-b;h+=k*Math.exp(-(dx*dx+dy*dy)/(2*r*r))}for(const[p,q,f,g]of nz)h+=.035*Math.sin(u*f*6.28+p)*Math.cos(v*g*6.28+q);return h};
+ const fz=(px,py)=>{const u=px/W,v=py/H;return Math.sin(u*9.1+1.3)*Math.cos(v*7.3+.4)+.6*Math.sin(u*17+v*11)+.35*Math.cos(u*29-v*23)};
+ const st=4,nx=Math.ceil(W/st)+1,ny=Math.ceil(H/st)+1,G=new Float32Array(nx*ny),F=new Float32Array(nx*ny);
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){G[j*nx+i]=hgt(i*st,j*st);F[j*nx+i]=fz(i*st,j*st)}
+ {const fc=mkCanvas(W,H),fx=fc.getContext('2d');fx.fillStyle='#7d9a6c';for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){if(F[j*nx+i]>.55)fx.fillRect(i*st-1,j*st-1,st+2,st+2)}x.save();if(hasFilter)x.filter='blur(2px)';x.globalAlpha=.38;x.drawImage(fc,0,0);x.restore();x.save();x.globalAlpha=.5;x.fillStyle='#5f7d52';const r4=prng(91);for(let k=0;k<900;k++){const px=r4()*W,py=r4()*H;if(fz(px,py)>.75){x.beginPath();x.arc(px,py,1.3,0,6.283);x.fill()}}x.restore()}
+ const iso=(A,lv)=>{x.beginPath();for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const a=A[j*nx+i],b=A[j*nx+i+1],cc=A[(j+1)*nx+i+1],d=A[(j+1)*nx+i];const k=(a>lv?8:0)|(b>lv?4:0)|(cc>lv?2:0)|(d>lv?1:0);if(k===0||k===15)continue;
+   const X=i*st,Y=j*st,t=(p,q)=>(lv-p)/(q-p),T=[X+st*t(a,b),Y],Rr=[X+st,Y+st*t(b,cc)],B=[X+st*t(d,cc),Y+st],L=[X,Y+st*t(a,d)];
+   const seg=(P,Q)=>{x.moveTo(P[0],P[1]);x.lineTo(Q[0],Q[1])};
+   switch(k){case 1:case 14:seg(L,B);break;case 2:case 13:seg(B,Rr);break;case 3:case 12:seg(L,Rr);break;case 4:case 11:seg(T,Rr);break;case 5:seg(L,T);seg(B,Rr);break;case 6:case 9:seg(T,B);break;case 7:case 8:seg(L,T);break;case 10:seg(T,Rr);seg(L,B);break}}x.stroke()};
+ for(let n=1;n<=11;n++){x.strokeStyle=n%5===0?'rgba(150,120,82,.75)':'rgba(160,135,100,.45)';x.lineWidth=n%5===0?1.3:.8;iso(G,n*.085)}
+ x.strokeStyle='#7fa6b6';x.lineWidth=5;x.lineCap='round';x.beginPath();x.moveTo(-10,H*.92);x.bezierCurveTo(W*.25,H*.82,W*.35,H*.55,W*.5,H*.5);x.bezierCurveTo(W*.65,H*.45,W*.85,H*.32,W+10,H*.12);x.stroke();
+ x.strokeStyle='#efe9dc';x.lineWidth=7;x.beginPath();x.moveTo(-10,H*.18);x.bezierCurveTo(W*.2,H*.22,W*.32,H*.48,W*.12,H*.66);x.stroke();x.strokeStyle='rgba(120,105,85,.5)';x.lineWidth=1;x.stroke();
+ const pts=[[.14,.66],[.24,.48],[.36,.36],[.52,.3],[.66,.42],[.7,.58],[.58,.7],[.4,.74],[.24,.76]].map(([u,v])=>[u*W,v*H]);
+ const cr=(P,i)=>P[(i+P.length)%P.length];x.beginPath();x.moveTo(pts[0][0],pts[0][1]);
+ for(let i=0;i<pts.length;i++){const p0=cr(pts,i-1),p1=cr(pts,i),p2=cr(pts,i+1),p3=cr(pts,i+2);x.bezierCurveTo(p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6,p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6,p2[0],p2[1])}
+ x.strokeStyle='rgba(255,250,240,.9)';x.lineWidth=9;x.setLineDash([]);x.stroke();x.strokeStyle='#c8642c';x.lineWidth=4.5;x.setLineDash([11,7]);x.stroke();x.setLineDash([]);
+ const stop=(P,lbl)=>{x.fillStyle='#1e2621';x.beginPath();x.arc(P[0],P[1],13,0,6.283);x.fill();x.fillStyle='#f4efe4';x.font='700 14px "Inter", sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(lbl,P[0],P[1]+.5)};
+ [[pts[2],'1'],[pts[4],'2'],[pts[6],'3']].forEach(([p,l])=>stop(p,l));
+ const S0=pts[0];x.fillStyle='#3e6a4b';x.fillRect(S0[0]-14,S0[1]-14,28,28);x.fillStyle='#f4efe4';x.font='700 15px "Inter", sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('S',S0[0],S0[1]+.5);
+ x.fillStyle='rgba(30,38,33,.85)';x.font='600 12px "Inter", sans-serif';x.textAlign='left';x.fillText('DE HOOGE HEIDE',W*.31,H*.16);x.font='italic 500 15px "Cormorant Garamond", serif';x.textAlign='right';x.fillText('Molenbeek',W*.97,H*.36);x.textAlign='left';
+ const nx0=W-34,ny0=36;x.fillStyle='#1e2621';x.beginPath();x.moveTo(nx0,ny0-18);x.lineTo(nx0+8,ny0+8);x.lineTo(nx0,ny0+3);x.lineTo(nx0-8,ny0+8);x.closePath();x.fill();x.font='700 12px "Inter", sans-serif';x.textAlign='center';x.fillText('N',nx0,ny0+22);
+ const sx=20,sy=H-22,sl=W*.26;x.fillStyle='#1e2621';x.fillRect(sx,sy,sl,4);x.fillStyle='#e7e1d3';x.fillRect(sx+sl/2,sy+1,sl/2-1,2);x.fillStyle='#1e2621';x.font='600 11px "Inter", sans-serif';x.textAlign='left';x.fillText('0',sx,sy-9);x.textAlign='right';x.fillText('1 km',sx+sl,sy-9);
+ x.strokeStyle='rgba(30,38,33,.35)';x.lineWidth=1;x.strokeRect(.5,.5,W-1,H-1);return c}
+
 async function buildNewsletter(){
- await Promise.race([Promise.all(['400 30px "Lora"','700 30px "Lora"','italic 400 30px "Lora"','700 30px "Playfair Display"','700 30px "Montserrat"','400 30px "Inter"','500 30px "Inter"','700 30px "Inter"'].map(f=>document.fonts?document.fonts.load(f).catch(()=>{}):0)),new Promise(r=>setTimeout(r,3500))]);FV++;MW.clear();
- const W=1240,Hh=1754,b=31;S.doc={w:W,h:Hh,bg:'#fbf8f2',name:'Nieuwsbrief',transparent:false,guides:[]};S.sel=null;S.multi=[];PC.clear();PTH.clear();FLOWC.clear();
- S.doc.pst=DEF_PST(b);S.doc.pst.find(s=>s.id==='body').font='Lora';S.doc.pst.find(s=>s.id==='body').color='#2b2a26';S.doc.pst.find(s=>s.id==='h1').color='#1f3b2c';S.doc.pst.find(s=>s.id==='h2').color='#2f6b4a';S.doc.pst.find(s=>s.id==='intro').color='#3a3a34';S.doc.cst=DEF_CST();S.doc.cst.find(s=>s.id==='accent').color='#c8742c';
- const M=86,lg={on:true,t:150,b:120,l:M,r:M,cols:2,gut:44};S.doc.lg=lg;
- const txt=(o)=>mk('text',{font:'Inter',weight:500,size:22,fill:{type:'solid',c1:'#5b6b5f',a1:1},align:'left',...o});
- const master=[mk('rect',{name:'Kopbalk',x:W/2,y:52,w:W,h:104,fill:{type:'solid',c1:'#1f3b2c',a1:1}}),
-  {...txt({text:'WANDELCLUB DE HEUVELRUG',name:'Kop: club',x:0,y:52,weight:700,size:22,ls:3,fill:{type:'solid',c1:'#f4e6c8',a1:1}})},
-  txt({text:'Nieuwsbrief · voorjaar 2027',name:'Kop: editie',x:0,y:52,size:21,fill:{type:'solid',c1:'#c9d8cc',a1:1}}),
-  mk('line',{name:'Voetlijn',x:W/2,y:Hh-78,w:W-M*2,h:2,stroke:{on:true,c:'#c9c2b2',a:1,w:2}}),
-  txt({text:'Pagina {pagina} van {paginas}',name:'Paginanummer',autoName:false,x:0,y:Hh-50,size:20,fill:{type:'solid',c1:'#7d7a70',a1:1}})];
- for(const L of master)if(L.type==='text')measure(L);master[1].x=M+master[1].w/2;master[2].x=W-M-master[2].w/2;master[4].x=W-M-master[4].w/2;
- const photo=genNature(1068,600),ph=mk('image',{name:'Foto: dal bij zonsopkomst',x:W/2,y:150+60+300+150,w:W-M*2,h:(W-M*2)*600/1068,bmp:newBmp(photo)});ph.radius=0;
- const head=makeFrame(M,170,W-M*2,250,{paras:[{ps:'cap',runs:[{t:'Natuur en wandelen',cs:'caps'}]},{ps:'h1',runs:[{t:'Het dal wordt wakker'}]},{ps:'intro',runs:[{t:'Op zaterdag 13 maart wandelen we bij zonsopkomst door het dal. Een gids vertelt onderweg over vogels, bomen en de geschiedenis van het landschap.'}]}],extra:{name:'Kop en intro',autoName:false}});
+ const W=1240,Hh=1754,M=80,CW=W-2*M,G=48,C3=(CW-2*G)/3,MAIN=C3*2+G,SX=M+MAIN+G,ink='#1e2621',mute='#6b6a60',green='#3e6a4b',paper='#ece6da',rule='#1e2621';
+ await Promise.race([Promise.all(['400 30px "Lora"','700 30px "Lora"','italic 400 30px "Lora"','400 30px "Inter"','500 30px "Inter"','600 30px "Inter"','700 30px "Inter"','500 30px "Cormorant Garamond"','700 30px "Cormorant Garamond"','italic 500 30px "Cormorant Garamond"'].map(f=>document.fonts?document.fonts.load(f).catch(()=>{}):0)),new Promise(r=>setTimeout(r,4000))]);FV++;MW.clear();
+ S.doc={w:W,h:Hh,bg:paper,name:'Nieuwsbrief Het Pad',transparent:false,guides:[]};S.sel=null;S.multi=[];PC.clear();PTH.clear();FLOWC.clear();
+ const pst=DEF_PST(19),ps=id=>pst.find(s=>s.id===id);
+ Object.assign(ps('body'),{font:'Lora',weight:400,size:19,lh:1.58,sa:12,color:'#26302a'});
+ Object.assign(ps('h1'),{font:'Cormorant Garamond',weight:700,size:70,lh:1.0,sa:18,color:ink});
+ Object.assign(ps('h2'),{font:'Inter',weight:700,size:15,lh:1.3,ls:2.2,upper:true,sb:22,sa:8,color:green});
+ Object.assign(ps('intro'),{font:'Inter',weight:400,size:23,lh:1.45,sa:6,color:'#3b4a40'});
+ Object.assign(ps('cap'),{font:'Inter',weight:700,size:14,lh:1.3,ls:2.6,upper:true,sa:14,color:green});
+ Object.assign(ps('quote'),{font:'Cormorant Garamond',weight:500,italic:true,size:33,lh:1.18,align:'left',sb:16,sa:18,color:green});
+ Object.assign(ps('list'),{font:'Lora',weight:400,size:19,lh:1.5,sa:4,color:'#26302a'});
+ S.doc.pst=pst;S.doc.cst=DEF_CST();S.doc.cst.find(s=>s.id==='accent').color=green;Object.assign(S.doc.cst.find(s=>s.id==='link'),{color:green});
+ S.doc.lg={on:true,t:120,b:110,l:M,r:M,cols:3,gut:G};
+ const T=o=>{const{c,a,...r}=o;return TXT({font:'Inter',fill:{type:'solid',c1:c||ink,a1:a??1},...r})},cap={weight:700,size:14,ls:2.6,upper:true},sm={weight:600,size:15,ls:2.4,upper:true};
+ const R=(name,y,w,h=1.5,x0=M,a=1)=>mk('rect',{name,x:x0+w/2,y,w,h,fill:{type:'solid',c1:rule,a1:a}});
+ const master=[R('Voetlijn',Hh-82,CW,1,M,.35),
+  mk('path',{name:'Voet: blad',...LEAF,x:M+9,y:Hh-50,w:18,h:18,rot:-45,fill:{type:'solid',c1:green,a1:1}}),
+  T({name:'Voet: titel',text:'Het Pad  ·  Nieuwsbrief van Wandelclub Groene Voetstappen',weight:500,size:16,c:mute,left:M+28,top:Hh-60}),
+  T({name:'Paginanummer',text:'{pagina} / {paginas}',autoName:false,weight:600,size:16,c:ink,right:W-M,top:Hh-60,align:'right'})];
+ /* ---- pagina 1 ---- */
+ const mast=T({name:'Titel nieuwsbrief',text:'Het Pad',font:'Cormorant Garamond',weight:700,size:196,lh:.9,ls:-4,left:M-6,top:96});
+ const p1=[
+  T({name:'Kop: afzender',text:'Wandelclub Groene Voetstappen',...sm,left:M,top:54}),
+  T({name:'Kop: editie',text:'Nr. 12  ·  voorjaar 2027',...sm,right:W-M,top:54,align:'right'}),
+  R('Lijn boven titel',84,CW,1.5),mast,
+  T({name:'Ondertitel nieuwsbrief',text:'Verhalen, routes en agenda\nvoor leden en vrienden van de club',font:'Cormorant Garamond',weight:500,italic:true,size:31,lh:1.15,c:'#3b4a40',right:W-M,top:mast.y+mast.h/2-80,align:'right'}),
+  R('Dikke lijn',mast.y+mast.h/2+24,CW,5),R('Dunne lijn',mast.y+mast.h/2+34,CW,1.2)];
+ const imgTop=mast.y+mast.h/2+62,imgH=500;
+ const mist=genMist(CW,900),crop=mkCanvas(CW,imgH);crop.getContext('2d').drawImage(mist,0,170,CW,imgH,0,0,CW,imgH);
+ const ph=mk('image',{name:'Foto: heide in ochtendmist',x:W/2,y:imgTop+imgH/2,w:CW,h:imgH,bmp:newBmp(crop),locked:true});ph.radius=0;
+ const fcap=T({name:'Bijschrift foto',text:'Ochtendmist boven De Hooge Heide, gezien vanaf de Uitkijkduin. Illustratie.',weight:400,size:16,c:mute,left:M,top:imgTop+imgH+14});
+ const P=(s,runs)=>({ps:s,runs:runs.map(r=>typeof r==='string'?{t:r}:r)});
+ const colTop=fcap.y+fcap.h/2+40;
+ const head=makeFrame(M,colTop,MAIN,300,{paras:[P('cap',['Op pad  ·  zondag 18 april']),P('h1',['Een ochtend op De Hooge Heide']),P('intro',['Als de mist optrekt, komt de heide tot leven. Gids Ellen Verwoerd neemt ons mee langs vennen, jeneverbessen en de oude schaapskooi.'])],extra:{name:'Kop en intro',autoName:false}});
  const fitH=F=>{const top=F.y-F.h/2;let lo=10,hi=1600;for(let i=0;i<24;i++){const m=(lo+hi)/2;F.h=m;FLOWC.clear();if(layoutChain([F]).over)lo=m;else hi=m}F.h=Math.ceil(hi)+4;F.y=top+F.h/2};
- fitH(head);ph.y=head.y+head.h/2+18+ph.h/2;
- const cap=makeFrame(M,ph.y+ph.h/2+10,W-M*2,40,{paras:[{ps:'cap',runs:[{t:'Ochtendnevel boven het dal, gezien vanaf de uitkijkheuvel. Illustratie.'}]}],extra:{name:'Bijschrift',autoName:false}});fitH(cap);
- const P=(ps,runs)=>({ps,runs:runs.map(r=>typeof r==='string'?{t:r}:r)});
+ fitH(head);
  const story=[
-  P('h2',['Waarom zo vroeg?']),
-  P('body',['In het eerste uur na zonsopkomst is het bos op zijn stilst. De nevel hangt nog tussen de dennen en de vogels zingen het luidst. Wie vroeg vertrekt, hoort de ',{t:'merel',b:1},', de ',{t:'roodborst',b:1},' en met wat geluk een specht die al aan het werk is.']),
-  P('body',['We lopen in een rustig tempo, zodat iedereen kan meekomen. Onderweg stoppen we op plekken waar het licht mooi valt. Neem gerust een camera mee: het ',{t:'gouden uur',cs:'accent'},' duurt maar kort.']),
-  P('h2',['De route']),
-  P('body',['De wandeling is ongeveer acht kilometer lang en volgt bospaden, een heidestrook en een stuk langs de beek. Halverwege is er een pauze bij de uitkijkheuvel, met koffie, thee en warme chocolademelk.']),
-  P('list',['Start om 06.30 uur bij het bezoekerscentrum']),
-  P('list',['Afstand 8 km, ongeveer 3 uur met pauze']),
-  P('list',['Geschikt voor kinderen vanaf 8 jaar']),
-  P('list',['Honden aangelijnd zijn welkom']),
-  P('h2',['Wat neem je mee?']),
-  P('body',['Stevige schoenen zijn belangrijk, want de paden kunnen nat zijn van de dauw. Trek laagjes aan: het is vroeg in de ochtend fris, maar zodra de zon opkomt wordt het snel warmer. Een verrekijker is handig, maar niet nodig.']),
-  P('quote',['“Wie de zon ziet opkomen boven het dal, begint de dag anders.”']),
-  P('body',['Na afloop kun je in het bezoekerscentrum nog even napraten. Daar staat ook een kleine tentoonstelling over de vogels die in het dal broeden, met foto’s van leden van de club.']),
-  P('h2',['Aanmelden']),
-  P('body',['Deelname is gratis, maar we vragen je wel om je vooraf aan te melden, zodat we weten hoeveel gidsen we nodig hebben. Aanmelden kan via de website of bij de balie van het bezoekerscentrum. Bij slecht weer krijg je de avond van tevoren bericht.']),
-  P('body',['Tot zaterdag in het dal!'])];
- const y1=cap.y+cap.h/2+26,f1=makeFrame(M,y1,W-M*2,Hh-lg.b-y1,{paras:story,extra:{name:'Artikel',autoName:false,cols:2,gut:lg.gut}});
- const boxH=360,boxY=Hh-lg.b-boxH/2,f2=makeFrame(M,lg.t+20,W-M*2,boxY-boxH/2-40-(lg.t+20),{extra:{name:'Artikel (vervolg)',autoName:false,cols:2,gut:lg.gut}});f1.next=f2.id;
- const box=mk('rect',{name:'Infovak',x:W/2,y:boxY,w:W-M*2,h:boxH,radius:18,fill:{type:'solid',c1:'#e9efe6',a1:1}});
- const info=makeFrame(M+40,box.y-box.h/2+34,W-M*2-80,box.h-68,{paras:[P('h2',['Praktisch']),P('body',[{t:'Datum:',b:1},' zaterdag 13 maart 2027']),P('body',[{t:'Verzamelen:',b:1},' 06.15 uur, bezoekerscentrum Heuvelrug']),P('body',[{t:'Aanmelden:',b:1},' ',{t:'wandelclub-heuvelrug.nl',cs:'link'}]),P('cap',['Datum, locatie en website zijn voorbeeldinhoud.'])],extra:{name:'Praktisch',autoName:false,cols:1}});
- fitH(info);info.y=box.y;
- S.doc.master={layers:master};
- S.doc.pages=[{id:uid(),layers:null},{id:uid(),layers:[f2,box,info]}];S.doc.pg=0;
- for(const F of[head,cap,f1,f2,info])F.fill={...F.fill,type:'solid',c1:'#2b2a26',a1:1};S.doc.pst.find(s=>s.id==='quote').color='#2f6b4a';S.layers=[head,ph,cap,f1];S.pgBar=true;pgKey='';{const bd=S.doc.pst.find(s=>s.id==='body');let k=0;FLOWC.clear();while(layoutChain([f1,f2]).over&&bd.size>24&&k++<8){bd.size--;bd.sa=Math.round(bd.size*.6);FLOWC.clear()}}
- await fontsReady();for(const f of ['Lora','Playfair Display','Montserrat','Inter'])for(const w of[400,500,700])ensureFont(`${w} 30px "${f}"`);
+  P('body',['Wie op een voorjaarsochtend over De Hooge Heide loopt, hoort eerst bijna niets. Dan begint ergens een ',{t:'boomleeuwerik',b:1},' te zingen, en even later een tweede. Tegen negen uur trekt de mist op en kleurt het pijpenstrootje goud in het lage licht.']),
+  P('body',['Op zondag 18 april lopen we samen een ronde van acht kilometer. We vertrekken bij het bezoekerscentrum en nemen de tijd: dit is geen tocht om snel te lopen, maar om te kijken en te luisteren.']),
+  P('h2',['Vennen en jeneverbes']),
+  P('body',['Het eerste deel van de route voert langs drie vennen. In het voorjaar zie je daar soms de ',{t:'heikikker',b:1},', die in de paartijd even helemaal blauw kleurt. Ellen vertelt hoe de vennen ontstonden en waarom ze zo kwetsbaar zijn voor droogte.']),
+  P('body',['Verderop staan de oudste jeneverbessen van de streek. Sommige struiken zijn meer dan honderd jaar oud. Ze groeien langzaam en hebben open grond nodig, en daar zorgen de schapen van de kooi voor.']),
+  P('quote',['“Op de heide moet je leren kijken naar kleine dingen.”']),
+  P('h2',['Koffie bij de schaapskooi']),
+  P('body',['Halverwege houden we pauze bij de schaapskooi. Daar staan koffie, thee en warme chocolademelk klaar. De herder vertelt over de kudde en over het werk dat de schapen doen om de heide open te houden.']),
+  P('body',['Na de pauze klimmen we naar de Uitkijkduin. Bij helder weer zie je van daaruit de kerktorens van drie dorpen. Daarna dalen we langs de Molenbeek terug naar het startpunt.']),
+  P('h2',['Goed om te weten']),
+  P('list',['Stevige, waterdichte schoenen: de paden zijn vroeg nog nat']),
+  P('list',['Laagjes kleding, want het is ’s ochtends fris']),
+  P('list',['Een verrekijker is handig, maar niet nodig']),
+  P('list',['Honden zijn welkom, aangelijnd vanwege de schapen']),
+  P('body',['Deelname is gratis. Meld je wel vooraf aan, zodat we weten hoeveel gidsen we nodig hebben. Bij onweer of storm krijg je de avond ervoor bericht.'])];
+ const f1Top=head.y+head.h/2+18,f1Bot=Hh-130,f1=makeFrame(M,f1Top,MAIN,f1Bot-f1Top,{paras:story,extra:{name:'Artikel',autoName:false,cols:2,gut:32}});
+ const more=T({name:'Verwijzing',text:'Lees verder op pagina 2  →',weight:600,size:15,c:green,right:M+MAIN,top:f1Bot+10,align:'right'});
+ const toc=[['1','Een ochtend op De Hooge Heide'],['2','De route in kaart'],['2','Agenda voorjaar 2027'],['2','Van de club']];
+ const side=[T({name:'In dit nummer',text:'In dit nummer',...cap,c:green,left:SX,top:colTop+4}),R('Lijn inhoud',colTop+34,C3,1.5,SX)];
+ toc.forEach(([n,t],i)=>{const y=colTop+50+i*62;side.push(T({name:'Inhoud '+(i+1)+': pagina',text:n,font:'Lora',weight:700,size:30,c:green,left:SX,top:y}),T({name:'Inhoud '+(i+1),text:t,weight:500,size:19,lh:1.3,left:SX+42,top:y+6,fit:C3-42}),R('Lijn inhoud '+(i+1),y+50,C3,1,SX,.25))});
+ const bxH=444,bxTop=f1Bot+28-bxH,bx=mk('rect',{name:'Vak volgende wandeling',x:SX+C3/2,y:bxTop+bxH/2,w:C3,h:bxH,fill:{type:'solid',c1:green,a1:1}});
+ const cr='#f3ede1',pad=30,bl=SX+pad,bw=C3-pad*2;let det;
+ const day=T({name:'Vak: dag',text:'18',font:'Lora',weight:700,size:104,lh:.95,c:cr,left:bl-4,top:bxTop+60});
+ side.push(bx,T({name:'Vak: label',text:'Volgende wandeling',...cap,c:cr,a:.8,left:bl,top:bxTop+30}),day,
+  T({name:'Vak: maand',text:'april  ·  zondag',font:'Cormorant Garamond',weight:500,italic:true,size:34,c:cr,left:bl,top:day.y+day.h/2+4}),
+  mk('rect',{name:'Vak: lijn',x:bl+bw/2,y:day.y+day.h/2+58,w:bw,h:1,fill:{type:'solid',c1:cr,a1:.4}}),
+  det=T({name:'Vak: gegevens',text:'09.00 – 12.00 uur  ·  8 km\nStart: Bezoekerscentrum\nDe Hooge Heide',weight:500,size:19,lh:1.45,c:cr,left:bl,top:day.y+day.h/2+78}),
+  T({name:'Vak: aanmelden',text:'Gratis  ·  aanmelden via\ngroenevoetstappen.nl',weight:700,size:17,lh:1.45,c:cr,left:bl,top:det.y+det.h/2+22}));
+ /* ---- pagina 2 ---- */
+ const p2=[T({name:'Kop: titel',text:'Het Pad',font:'Cormorant Garamond',weight:700,size:40,left:M,top:46}),
+  T({name:'Kop: editie',text:'Nr. 12  ·  voorjaar 2027',...sm,right:W-M,top:60,align:'right'}),R('Kop: lijn',104,CW,1.5)];
+ const t2=134,mapW=C3,mapH=560,f2=makeFrame(M,t2+30,MAIN,mapH+22,{extra:{name:'Artikel (vervolg)',autoName:false,cols:2,gut:32}});f1.next=f2.id;
+ p2.push(T({name:'Vervolg',text:'Vervolg van pagina 1',...cap,c:green,left:M,top:t2}),f2,
+  T({name:'Kaart: kop',text:'De route in kaart',...cap,c:green,left:SX,top:t2}),
+  mk('image',{name:'Routekaart',x:SX+mapW/2,y:t2+30+mapH/2,w:mapW,h:mapH,bmp:newBmp(genRouteMap(mapW,mapH)),locked:true}),
+  T({name:'Kaart: legenda',text:'S  Bezoekerscentrum (start)\n1  Vennen   2  Schaapskooi\n3  Uitkijkduin',weight:500,size:15,lh:1.5,c:mute,left:SX,top:t2+30+mapH+12}));
+ const aTop=t2+30+mapH+110;
+ p2.push(R('Agenda: dikke lijn',aTop,CW,5),T({name:'Agenda: titel',text:'Agenda voorjaar 2027',font:'Cormorant Garamond',weight:700,size:60,left:M-2,top:aTop+18}),
+  T({name:'Agenda: toelichting',text:'Alle wandelingen starten op tijd.\nAanmelden via groenevoetstappen.nl',weight:400,size:16,lh:1.45,c:mute,right:W-M,top:aTop+30,align:'right'}));
+ const rows=[['18','apr','Natuurwandeling De Hooge Heide','8 km  ·  09.00  ·  Bezoekerscentrum De Hooge Heide','Gratis'],['9','mei','Vogels bij de beek, met verrekijker','5 km  ·  07.30  ·  Parkeerplaats Molenbeek','Leden'],['24','mei','Avondwandeling met picknick','6 km  ·  18.30  ·  Theehuis Zonnehoek','€ 5'],['14','jun','Van de heide naar de rivier','21 km  ·  08.00  ·  Station Heidebeek','Leden'],['28','jun','Speurtocht voor kinderen','3 km  ·  10.00  ·  Speelbos De Eikel','Gratis']];
+ const rh=100,r0=aTop+112;rows.forEach(([d,m,t,s,p],i)=>{const y=r0+i*rh;p2.push(R('Agenda: lijn '+(i+1),y,CW,1,M,i?.25:1),
+  T({name:'Agenda '+(i+1)+': dag',text:d,font:'Lora',weight:700,size:40,c:green,left:M,top:y+22}),
+  T({name:'Agenda '+(i+1)+': maand',text:m,...cap,size:13,c:mute,left:M+72,top:y+40}),
+  T({name:'Agenda '+(i+1)+': titel',text:t,weight:600,size:22,left:M+150,top:y+22}),
+  T({name:'Agenda '+(i+1)+': details',text:s,weight:400,size:17,c:mute,left:M+150,top:y+56}),
+  T({name:'Agenda '+(i+1)+': prijs',text:p,...cap,size:13,c:p==='Leden'?mute:green,right:W-M,top:y+40,align:'right'}))});
+ const bTop=r0+rows.length*rh+44;p2.push(R('Onder: lijn',bTop-14,CW,1,M,1));
+ const blocks=[['Van de club','Welkom aan de 23 nieuwe leden die zich deze winter aanmeldden. Op de jaarvergadering kozen we een nieuwe voorzitter en een nieuwe routecommissie.'],['Gidsen gezocht','Loop je graag voorop? Voor de zomer zoeken we vier nieuwe gidsen. Je krijgt een korte cursus en loopt eerst een paar keer mee.'],['Colofon','Het Pad verschijnt vier keer per jaar.\nRedactie: Ellen Verwoerd, Joost Hamers\nFoto’s en kaart: Facetta-illustraties\nAlle namen en data zijn voorbeeldinhoud.']];
+ blocks.forEach(([h,b],i)=>{const x0=M+i*(C3+G);p2.push(T({name:h+': kop',text:h,...cap,c:green,left:x0,top:bTop}),makeFrame(x0,bTop+30,C3,Hh-130-bTop-20,{paras:[{ps:'body',runs:[{t:b}]}],extra:{name:h,autoName:false,size:16,fill:{type:'solid',c1:'#3b4a40',a1:1}}}))});
+ S.doc.master={layers:master};S.doc.pages=[{id:uid(),layers:null},{id:uid(),layers:p2}];S.doc.pg=0;
+ for(const L of[...p1,ph,fcap,more,...side,...p2,...master])if(L.type==='text'&&!L.frame)measure(L);
+ const small=p2.filter(L=>L.frame&&L.name!=='Artikel (vervolg)');
+ S.doc.pst.push({id:'klein',n:'Kleine tekst',font:'Inter',weight:400,size:16,lh:1.5,sa:8,color:'#3b4a40'});for(const F of small){F.paras=F.paras.map(p=>({...p,ps:'klein'}))}
+ for(const F of[head,f1,f2,...small])F.fill={...F.fill,type:'solid',c1:'#26302a',a1:1};
+ S.layers=[...p1,ph,fcap,head,f1,more,...side];S.pgBar=true;pgKey='';
+ {const bd=ps('body'),li=ps('list');let k=0;FLOWC.clear();while(layoutChain([f1,f2]).over&&bd.size>16&&k++<8){bd.size-=.5;li.size=bd.size;bd.sa=Math.round(bd.size*.6);FLOWC.clear()}}
+ await fontsReady();for(const f of['Lora','Inter','Cormorant Garamond'])for(const w of[400,500,600,700])ensureFont(`${w} 30px "${f}"`);
  FLOWC.clear()}
 
 /* ---- wiring ---- */
